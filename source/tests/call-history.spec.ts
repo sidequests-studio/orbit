@@ -16,7 +16,7 @@ test('missed calls appear live and open a hidden conversation', async () => {
     callInviteTtlMs: 500,
   });
   const address = await server.start();
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   let callerSocket: Socket | undefined;
   try {
     const caller = await browser.newContext({ baseURL: address });
@@ -118,7 +118,7 @@ test('a call made while the recipient is offline is clearly labeled when they re
     port: 0,
   });
   const address = await server.start();
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   let callerSocket: Socket | undefined;
   try {
     const caller = await browser.newContext({ baseURL: address });

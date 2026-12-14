@@ -57,6 +57,7 @@ import {
 import { BotSettings } from '../bots';
 import { ServerStickerSettings } from '../serverStickers';
 import { ROLE_COLORS } from '../../shared/roleColors';
+import { knownPeople, typedUsername } from '../knownPeople';
 
 /** 0.81: a yes/no setting of a role. */
 function RoleChoice({
@@ -1287,11 +1288,11 @@ export function NewDmDialog({
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [name, setName] = useState('');
-  const users = data.users
-    .filter(
-      (u) =>
-        u.id !== data.me.id && `${u.username} ${u.displayName}`.toLowerCase().includes(query.toLowerCase()),
-    )
+  const matches = knownPeople(data, friendIds, query).filter((u) =>
+    `${u.username} ${u.displayName}`.toLowerCase().includes(typedUsername(query)),
+  );
+  // Someone already ticked stays listed (and can be unticked) when the search changes.
+  const users = [...data.users.filter((u) => chosen.has(u.id) && !matches.includes(u)), ...matches]
     .sort((a, b) => Number(!!friendIds?.has(b.id)) - Number(!!friendIds?.has(a.id)));
   // 0.53 (#9): on hosts with the friends rules, a chat with one person may be anyone you can message,
   // but a group is friends only — so a non-friend can't join a choice of two or more.
@@ -1317,7 +1318,7 @@ export function NewDmDialog({
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="New message">
       <form className="modal-form" onSubmit={submit}>
-        <TextField label="FIND PEOPLE" value={query} onChange={setQuery} placeholder="Search usernames" />
+        <TextField label="FIND PEOPLE" value={query} onChange={setQuery} placeholder="A friend, a chat, or a full username" />
         {groupsNeedFriends && (
           <p className="settings-help">A group (2 people or more) is for your friends only.</p>
         )}
@@ -1350,7 +1351,11 @@ export function NewDmDialog({
             </label>
           ))}
           {!users.length && (
-            <p className="sidebar-hint">No other accounts yet. Create one from the sign-in screen.</p>
+            <p className="sidebar-hint">
+              {query.trim()
+                ? "Nobody you know is called that. To find someone new, type their full username."
+                : 'Your friends and chats show here. To find someone new, type their full username.'}
+            </p>
           )}
         </div>
         {chosen.size > 1 && (

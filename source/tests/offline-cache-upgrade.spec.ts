@@ -11,7 +11,7 @@ import { handleFirstScreens, openRailServer } from './firstScreens';
 test('version-two message caches upgrade without losing older visited records or another account', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'nexus-cache-upgrade-'));
   const host = await createNexusServer({ dataDir: folder, port: 0, staticDir: join(process.cwd(), 'dist') });
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   try {
     const address = await host.start();
     const context = await browser.newContext();

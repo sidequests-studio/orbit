@@ -129,7 +129,11 @@ server first and can still change server. Browsers and the iPhone app don't use 
 2. Add text and voice channels, roles and permissions, and invite people with the server's invite link. (That link
    adds someone who already has an account to your community; the invitation code from step 5 is what makes the
    account.)
-3. Direct and group messages, calls and screen sharing work between everyone on the Orbit server.
+3. Direct and group messages and calls work between everyone on the Orbit server. Nobody sees a list of all its
+   accounts: **Friends → Add friend** and **New message** find someone new only by their full username, and
+   otherwise show your friends and the people you already chat with.
+4. Screen sharing works from computers and the Android app. An iPhone can join calls and watch a shared screen, but
+   can't share its own.
 
 ## Step 8 — Keep it running
 

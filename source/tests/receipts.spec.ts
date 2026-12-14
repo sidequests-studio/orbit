@@ -9,7 +9,7 @@ test('direct messages move from sent to delivered to read only after recipient f
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-receipts-'));
   const server = await createNexusServer({ dataDir, staticDir: join(process.cwd(), 'dist'), port: 0 });
   const address = await server.start();
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   try {
     const sender = await browser.newContext({ baseURL: address });
     const recipient = await browser.newContext({ baseURL: address });

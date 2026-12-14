@@ -65,7 +65,7 @@ test('someone who only reads the reports gets no Delete buttons', async () => {
   expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
 });
 
-test('the call bar has no ^ arrows; their menus open from More options', () => {
+const callBar = () => {
   const call = {
     room: { type: 'conversation', id: 'dm-1', video: false },
     local: null,
@@ -80,6 +80,12 @@ test('the call bar has no ^ arrows; their menus open from More options', () => {
       {host}
     </>,
   );
+};
+
+test('the call bar has no ^ arrows; their menus open from More options', () => {
+  // A desktop browser: it can share a screen.
+  Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getDisplayMedia: vi.fn() } });
+  callBar();
   const bar = screen.getByRole('toolbar', { name: 'Call controls' });
   expect(bar.querySelector('[aria-haspopup="menu"]:not([title="More options"])')).toBeNull();
   fireEvent.click(screen.getByTitle('More options'));
@@ -87,6 +93,15 @@ test('the call bar has no ^ arrows; their menus open from More options', () => {
     expect(screen.getByRole('menuitem', { name }).getAttribute('aria-haspopup')).toBe('menu');
   fireEvent.click(screen.getByRole('menuitem', { name: 'Screen share' }));
   expect(screen.getByText('Stream quality')).toBeTruthy();
+  Reflect.deleteProperty(navigator, 'mediaDevices');
+});
+
+// 1.0.1: an iPhone can't share its screen, so More options doesn't offer it (it only showed the stream quality).
+test('a device that cannot share a screen gets no Screen share in More options', () => {
+  callBar();
+  fireEvent.click(screen.getByTitle('More options'));
+  expect(screen.getByRole('menuitem', { name: 'Camera' })).toBeTruthy();
+  expect(screen.queryByRole('menuitem', { name: 'Screen share' })).toBeNull();
 });
 
 test('on a host that says the board is open, everyone gets the pen without asking', async () => {

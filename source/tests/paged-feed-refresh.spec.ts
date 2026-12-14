@@ -19,7 +19,7 @@ for (const mode of ['notifications', 'files', 'activity'] as const)
       port: 0,
       staticDir: join(process.cwd(), 'dist'),
     });
-    const browser = await chromium.launch({ channel: 'chrome', headless: true });
+    const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
     // The rows that load slide in: measured mid-slide, the reading position looked moved (GitHub's Mac, 0.80).
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const peer = await request.newContext();

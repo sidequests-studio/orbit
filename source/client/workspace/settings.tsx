@@ -131,6 +131,7 @@ import { OwnerSettings } from '../OwnerPage';
 import { ChatReportsPanel } from '../ServerModeration';
 import { DatabaseBackupsOwner } from '../dbBackups';
 import { DEVICE, onThisDevice } from '../device';
+import { knownPeople, useFriendIds } from '../knownPeople';
 
 const iceStorageKey = (userId: string) => `nexus-ice-servers:${userId}`;
 
@@ -375,6 +376,7 @@ export function SettingsDialog({
   const queryClient = useQueryClient();
   const ownThemeOn = !!useCustomTheme(data.me.id)?.enabled;
   const accounts = useAccounts(data.me);
+  const friendIds = useFriendIds();
   const [displayName, setDisplayName] = useState(data.me.displayName),
     [bio, setBio] = useState(data.me.bio),
     [pronouns, setPronouns] = useState(data.me.pronouns ?? ''),
@@ -1306,7 +1308,11 @@ export function SettingsDialog({
           {open && (
             <>
               <h3>Focus and quiet hours</h3>
-              <FocusSettings userId={data.me.id} people={data.users} />
+              <FocusSettings
+                userId={data.me.id}
+                people={data.users}
+                listed={(typed) => knownPeople(data, friendIds, typed)}
+              />
             </>
           )}
           {open && data.features?.includes('hidden-pin') && (

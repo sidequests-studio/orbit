@@ -107,7 +107,17 @@ const DAY_NAMES = Array.from({ length: 7 }, (_, day) =>
 );
 
 /** Settings → Focus and quiet hours. */
-export function FocusSettings({ userId, people }: { userId: string; people: User[] }) {
+export function FocusSettings({
+  userId,
+  people,
+  listed,
+}: {
+  userId: string;
+  /** Every account (to show the people already picked). */
+  people: User[];
+  /** 1.0.1: who the list may offer for what's typed (friends, chats, a full username). */
+  listed: (typed: string) => User[];
+}) {
   const saved = useFocus(userId);
   // Like every setting, changes wait for "Save changes" (the quick toggle in your menu works at once).
   const [prefs, setPrefs] = useState(saved);
@@ -130,8 +140,9 @@ export function FocusSettings({ userId, people }: { userId: string; people: User
     if (!drafting) saveFocus(userId, next);
   };
   const active = focusActive(prefs);
+  const offered = new Set(listed(filter).map((person) => person.id));
   const shown = people
-    .filter((person) => person.id !== userId)
+    .filter((person) => person.id !== userId && (offered.has(person.id) || prefs.people.includes(person.id)))
     .filter((person) =>
       `${person.displayName} ${person.username}`.toLowerCase().includes(filter.trim().toLowerCase()),
     )

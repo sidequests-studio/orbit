@@ -9,7 +9,7 @@ import { passFirstScreens } from './firstScreens';
 test('sign-in avoids loading the workspace and a failed workspace download can recover without losing the account', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-workspace-loading-'));
   const host = await createNexusServer({ dataDir, staticDir: join(process.cwd(), 'dist'), port: 0 });
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   const context = await browser.newContext({ serviceWorkers: 'block' });
   const page = await context.newPage();
   const requested: string[] = [];

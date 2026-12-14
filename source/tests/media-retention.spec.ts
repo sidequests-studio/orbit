@@ -44,7 +44,7 @@ test('real service worker bounds cached media per account and preserves a queued
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Could not start test server');
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   try {
     const context = await browser.newContext({ baseURL: `http://127.0.0.1:${address.port}` });
     const page = await context.newPage();

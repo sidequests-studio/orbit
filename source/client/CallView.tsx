@@ -1799,7 +1799,13 @@ export function CallView({
       { type: 'group', label: 'Microphone', icon: <Mic size={16} />, items: voiceMenus.inputMenu() },
       { type: 'group', label: 'Audio output', icon: <Headphones size={16} />, items: voiceMenus.outputMenu() },
       { type: 'group', label: 'Camera', icon: <Video size={16} />, items: voiceMenus.cameraMenu() },
-      { type: 'group', label: 'Screen share', icon: <MonitorUp size={16} />, items: shareMenu() },
+      // 1.0.1 (feedback: on the iPhone "i cant share my screen ... it just shows screen quality"): only where it works.
+      (canShareScreen() || call.screenSharing) && {
+        type: 'group',
+        label: 'Screen share',
+        icon: <MonitorUp size={16} />,
+        items: shareMenu(),
+      },
       { type: 'separator' },
     ];
     // Then what you can do in the call, then how it's shown.

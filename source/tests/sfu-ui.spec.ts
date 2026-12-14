@@ -79,7 +79,7 @@ test('members join a voice channel through Orbit UI and receive audio and video'
     });
     const address = await nexus.start();
     browser = await chromium.launch({
-      channel: 'chrome',
+      channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome',
       headless: true,
       args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
     });

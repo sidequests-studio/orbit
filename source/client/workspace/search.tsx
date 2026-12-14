@@ -1,5 +1,5 @@
 // 0.78 (Day 2 item 14): split out of Workspace.tsx — the search dialog.
-import { scopePath, date } from './shared';
+import { scopePath, date, type ServerMember } from './shared';
 import {
   type RefObject,
   useEffect,
@@ -11,7 +11,8 @@ import {
 } from 'react';
 import { type Selection, useUI } from '../store';
 import { type Bootstrap, type Message, type User, type ScopePanelPage } from '../../shared/types';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { knownPeople, useFriendIds } from '../knownPeople';
 import { isDecoyId } from '../decoy';
 import { useE2ee } from '../e2ee';
 import { usePagedLiveQuery } from '../usePagedLiveQuery';
@@ -265,10 +266,22 @@ export function SearchDialog({
       return;
     }
   }
+  const friendIds = useFriendIds();
+  const searchServer =
+    selection && selection.type !== 'conversation'
+      ? data.servers.find((server) => server.channels.some((channel) => channel.id === selection.id))
+      : undefined;
+  const serverMembers = useQuery({
+    queryKey: ['members', searchServer?.id],
+    queryFn: () => api<ServerMember[]>(`/servers/${searchServer?.id}/members`),
+    enabled: open && !!searchServer,
+  });
   const searchAuthors =
     selection?.type === 'conversation'
       ? (data.conversations.find((conversation) => conversation.id === selection.id)?.members ?? [])
-      : data.users;
+      : searchServer
+        ? (serverMembers.data?.map((member) => member.user) ?? [data.me])
+        : [data.me, ...knownPeople(data, friendIds)];
   // 0.59 (#19): chats, channels, voice channels, servers and people; loose matching, recent places first.
   const recent = useMemo(() => (open ? readRecent(data.me.id) : []), [open, data.me.id]);
   const switchTargets = useMemo(() => {
@@ -313,8 +326,8 @@ export function SearchDialog({
           })),
       ...(scope === 'servers'
         ? []
-        : data.users
-            .filter((u) => u.id !== data.me.id && !withChat.has(u.id))
+        : knownPeople(data, friendIds, query)
+            .filter((u) => !withChat.has(u.id))
             .map((u) => ({
               key: `person:${u.id}`,
               kind: 'person' as const,
@@ -324,7 +337,7 @@ export function SearchDialog({
             }))),
     ];
     return list;
-  }, [scope, data.conversations, data.servers, data.users, data.me.id]);
+  }, [scope, data, friendIds, query]);
   const targets = rankTargets(switchTargets, query, recent);
   const openTarget = (target: SwitchTarget) => {
     rememberRecent(data.me.id, target.key);

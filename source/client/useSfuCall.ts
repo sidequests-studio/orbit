@@ -20,7 +20,13 @@ import {
   shareStuck,
   type ShareStats,
 } from './sfuStats';
-import { noiseContext, noiseProcessor, noiseProcessorName, type NoiseRemoval } from './noiseRemoval';
+import {
+  noiseContext,
+  noiseProcessor,
+  noiseProcessorName,
+  noiseRemovalHere,
+  type NoiseRemoval,
+} from './noiseRemoval';
 import { logProblem } from './problemLog';
 import {
   createMicMeter,
@@ -130,8 +136,9 @@ const sameProcessing = (a: MicrophoneSettings, b: MicrophoneSettings) =>
 const sameMicrophone = (a: MicrophoneSettings, b: MicrophoneSettings) =>
   a.microphoneId === b.microphoneId && sameProcessing(a, b);
 /** 0.58 (session 2 #13): the microphone's noise removal follows the setting; LiveKit then sends the cleaned track. */
-async function syncNoiseRemoval(track: LocalAudioTrack | undefined, mode: NoiseRemoval) {
+async function syncNoiseRemoval(track: LocalAudioTrack | undefined, wanted: NoiseRemoval) {
   if (typeof track?.getProcessor !== 'function') return;
+  const mode = noiseRemovalHere(wanted);
   const running = track.getProcessor()?.name;
   if (running === noiseProcessorName(mode) || (!running && mode === 'off')) return;
   try {
@@ -655,7 +662,7 @@ export function useSfuCall(userId = '', statsWanted = true) {
         refreshLocal(current);
       }
       const runningNoise = microphone?.getProcessor?.()?.name ?? noiseProcessorName('off');
-      if (microphone && runningNoise !== noiseProcessorName(preferences.noiseRemoval)) {
+      if (microphone && runningNoise !== noiseProcessorName(noiseRemovalHere(preferences.noiseRemoval))) {
         await syncNoiseRemoval(microphone, preferences.noiseRemoval);
         if (session.current !== state) return;
         refreshLocal(current);

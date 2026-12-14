@@ -110,7 +110,7 @@ test('a real desktop recorder saves playable SFU call media, respects mute/deafe
     },
   });
   const browser = await chromium.launch({
-    channel: 'chrome',
+    channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome',
     headless: true,
     args: [
       '--use-fake-device-for-media-stream',

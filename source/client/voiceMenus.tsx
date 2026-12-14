@@ -250,6 +250,21 @@ export function useVoiceMenus(
     }
     // 0.82.1: in Orbit's iPhone app, the speaker or the earpiece (the app moves the call).
     if (iosBridge()) {
+      // 1.0.1 (feedback: the iPhone choice "doesnt work, the call only works on speaker"): the app's switch can't
+      // reach the web view's own sound, but iOS 18.4+ lists the speaker and the earpiece as outputs the page picks.
+      void refresh();
+      const speakerId = readMediaPreferences(meId).speakerId;
+      const outputs = choicesOf(devicesRef.current, 'audiooutput', 'Speaker');
+      if (outputs.length)
+        return [
+          { type: 'label', label: 'Play the call through' },
+          ...outputs.map((choice): MenuItem => ({
+            type: 'check',
+            label: ROUTE_NAMES[choice.label] ?? choice.label,
+            checked: choice.deviceId === speakerId || (!speakerId && /speaker/i.test(choice.label)),
+            onSelect: () => save({ speakerId: choice.deviceId }, false),
+          })),
+        ];
       const { routes, current } = iosAudio();
       refreshIOSAudio();
       return [

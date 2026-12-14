@@ -11,6 +11,18 @@ import { logProblem } from './problemLog';
 
 export type NoiseRemoval = 'strong' | 'light' | 'off';
 
+/**
+ * 1.0.1 (feedback from the iPhone app: "when i leave the app still in a call they cant hear me anymore"): iPhones and
+ * iPads pause Web Audio when Orbit leaves the screen, and the cleaned microphone is made by Web Audio, so it went
+ * silent while the others kept playing. There the microphone is sent as it is (iOS filters it during calls).
+ */
+export const NOISE_REMOVAL_PAUSES =
+  typeof navigator !== 'undefined' &&
+  (/\b(iPhone|iPad|iPod)\b|\bOrbitIOS\//.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+/** The noise removal that really runs on this device. */
+export const noiseRemovalHere = (mode: NoiseRemoval): NoiseRemoval => (NOISE_REMOVAL_PAUSES ? 'off' : mode);
+
 let shared: AudioContext | null = null;
 /** One audio context for every cleaned microphone (both models need 48 kHz). */
 export function noiseContext() {
@@ -66,9 +78,10 @@ async function chain(raw: MediaStreamTrack, mode: Exclude<NoiseRemoval, 'off'>, 
  * the model can't start.
  */
 export async function cleanMicrophone(raw: MediaStreamTrack, mode: NoiseRemoval): Promise<MediaStreamTrack> {
-  if (mode === 'off' || typeof AudioWorkletNode === 'undefined') return raw;
+  const here = noiseRemovalHere(mode);
+  if (here === 'off' || typeof AudioWorkletNode === 'undefined') return raw;
   try {
-    const cleaned = await chain(raw, mode, noiseContext());
+    const cleaned = await chain(raw, here, noiseContext());
     const stopCopy = cleaned.track.stop.bind(cleaned.track);
     cleaned.track.enabled = raw.enabled;
     cleaned.track.stop = () => {

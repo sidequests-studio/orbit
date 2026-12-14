@@ -9,7 +9,7 @@ test('a previously opened browser client reopens its shell offline', async () =>
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-offline-shell-'));
   const server = await createNexusServer({ dataDir, staticDir: join(process.cwd(), 'dist'), port: 0 });
   const address = await server.start();
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   try {
     const context = await browser.newContext({ baseURL: address });
     const registered = await context.request.post('/api/auth/register', {
@@ -43,7 +43,7 @@ test('cached media works offline and is removed when online access is revoked', 
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-media-cache-'));
   const server = await createNexusServer({ dataDir, staticDir: join(process.cwd(), 'dist'), port: 0 });
   const address = await server.start();
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   try {
     const context = await browser.newContext({ baseURL: address });
     expect(

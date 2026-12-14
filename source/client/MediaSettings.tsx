@@ -1,6 +1,6 @@
 import { Button } from './ui/button';
 import { useSettingsSection } from './settingsDraft';
-import { cleanMicrophone } from './noiseRemoval';
+import { cleanMicrophone, NOISE_REMOVAL_PAUSES } from './noiseRemoval';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   cameraConstraints,
@@ -518,7 +518,8 @@ export function MediaSettings({
         <span>Background noise removal</span>
         <Select
           aria-label="Background noise removal"
-          value={preferences.noiseRemoval}
+          value={NOISE_REMOVAL_PAUSES ? 'off' : preferences.noiseRemoval}
+          disabled={NOISE_REMOVAL_PAUSES}
           onChange={(event) => update('noiseRemoval', event.target.value as MediaPreferences['noiseRemoval'])}
         >
           <option value="strong">Strong: takes out traffic, fans, keyboards and voices in the background</option>
@@ -527,8 +528,9 @@ export function MediaSettings({
         </Select>
       </label>
       <p className="settings-help">
-        Cleans your microphone before it's sent, so the others don't hear what's around you. Try it with the
-        microphone test and "hear yourself".
+        {NOISE_REMOVAL_PAUSES
+          ? "On an iPhone or iPad, Orbit's noise removal would stop your voice whenever you leave the app, so iOS's own filter cleans your microphone instead."
+          : 'Cleans your microphone before it\'s sent, so the others don\'t hear what\'s around you. Try it with the microphone test and "hear yourself".'}
       </p>
       <label className="check-row">
         <input

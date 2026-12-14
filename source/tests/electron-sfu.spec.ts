@@ -98,7 +98,7 @@ test('Electron and Chrome exchange live media through the local SFU', async () =
     });
 
     browser = await chromium.launch({
-      channel: 'chrome',
+      channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome',
       headless: true,
       args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
     });

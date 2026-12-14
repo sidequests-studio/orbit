@@ -15,7 +15,7 @@ test('a reader with 71 loaded pages receives old edits and new messages through 
   expect(browserName).toBe('chromium');
   const folder = mkdtempSync(join(tmpdir(), 'nexus-deep-live-'));
   const host = await createNexusServer({ dataDir: folder, port: 0, staticDir: join(process.cwd(), 'dist') });
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   const context = await browser.newContext();
   const peer = await request.newContext();
   const page = await context.newPage();

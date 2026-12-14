@@ -10,7 +10,7 @@ test('two clients exchange live WebRTC video on the local host', async () => {
   const server = await createNexusServer({ dataDir, staticDir: join(process.cwd(), 'dist'), port: 0 });
   const address = await server.start();
   const browser = await chromium.launch({
-    channel: 'chrome',
+    channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome',
     headless: true,
     args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
   });

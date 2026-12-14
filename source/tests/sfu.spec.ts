@@ -71,7 +71,7 @@ test('authorized members publish and receive video through the local SFU', async
     });
     const address = await nexus.start();
     browser = await chromium.launch({
-      channel: 'chrome',
+      channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome',
       headless: true,
       args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
     });

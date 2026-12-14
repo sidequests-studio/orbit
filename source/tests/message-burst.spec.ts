@@ -11,7 +11,7 @@ test('an open conversation keeps up with a burst without exhausting the receivin
   test.setTimeout(90_000);
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-message-burst-'));
   const host = await createNexusServer({ dataDir, port: 0, staticDir: join(process.cwd(), 'dist') });
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   const context = await browser.newContext();
   const page = await context.newPage();
   const peer = await request.newContext();

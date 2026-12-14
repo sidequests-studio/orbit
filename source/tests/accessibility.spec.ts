@@ -14,7 +14,7 @@ test('main screens, dialogs, themes, and narrow layout pass automated accessibil
   test.setTimeout(360_000);
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-accessibility-'));
   const host = await createNexusServer({ dataDir, port: 0, staticDir: join(process.cwd(), 'dist') });
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: process.env.NEXUS_TEST_BROWSER ?? 'chrome', headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   // A step that can't happen fails in 30 s with its reason, not at the end of the whole run.
