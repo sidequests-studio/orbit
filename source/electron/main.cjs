@@ -1041,9 +1041,17 @@ function startTransition(choice, persist) {
   if (quitting) throw new Error('Orbit is closing.');
   const task = switchConnection(choice, persist);
   transitionTask = task;
-  return task.finally(() => {
-    if (transitionTask === task) transitionTask = undefined;
-  });
+  return task
+    .catch(async (error) => {
+      // 1.0.3: a switch that fails after closing the app's window opens the chooser with the reason, rather than
+      // leaving Orbit running with no window.
+      if (!quitting && BrowserWindow.getAllWindows().length === 0)
+        await showChooser(error instanceof Error ? error.message : String(error)).catch(() => app.quit());
+      throw error;
+    })
+    .finally(() => {
+      if (transitionTask === task) transitionTask = undefined;
+    });
 }
 
 function isChooserSender(event) {
@@ -1689,7 +1697,11 @@ app
     }
     app.quit();
   });
-app.on('window-all-closed', () => app.quit());
+// 1.0.3 (bug: "switch account ... closes the app"): switching accounts closes the window before opening the next one;
+// that isn't the last window closing.
+app.on('window-all-closed', () => {
+  if (!transitionTask) app.quit();
+});
 app.on('activate', showMainWindow);
 app.on('will-quit', () => {
   gameDetector.stop();
