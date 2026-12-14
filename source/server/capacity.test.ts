@@ -102,13 +102,13 @@ test.each([
 
     const everyone = (await call(viewer, 'GET', '/api/bootstrap')).users as Record<string, unknown>[];
     const oneByOne = await call(viewer, 'GET', '/api/users?q=cap_');
-    expect(everyone.map((person) => person.username)).toEqual([
-      'cap_blocker',
-      'cap_friend',
-      'cap_hidden',
-      'cap_stranger',
-      'cap_viewer',
-    ]);
+    // 1.0.2: with the host rules you see yourself and your friends here; a stranger and someone who blocked you don't
+    // show at all (they share no chat or community with the viewer).
+    expect(everyone.map((person) => person.username)).toEqual(
+      privacy
+        ? ['cap_friend', 'cap_hidden', 'cap_viewer']
+        : ['cap_blocker', 'cap_friend', 'cap_hidden', 'cap_stranger', 'cap_viewer'],
+    );
     expect(everyone).toEqual(oneByOne);
     // The cases above really were covered.
     const byName = new Map(everyone.map((person) => [person.username, person]));
@@ -118,12 +118,14 @@ test.each([
       birthdayToday: true,
     });
     expect(byName.get('cap_friend')!.badges).toHaveLength(1);
-    expect(byName.get('cap_stranger')).toMatchObject({
-      status: privacy ? 'invisible' : 'online',
-      titles: ['night-owl', 'coder'],
-    });
-    expect(byName.get('cap_stranger')!.birthdayToday).toBeUndefined();
-    expect(byName.get('cap_blocker')!.status).toBe('invisible');
+    if (privacy) {
+      expect(byName.has('cap_stranger')).toBe(false);
+      expect(byName.has('cap_blocker')).toBe(false);
+    } else {
+      expect(byName.get('cap_stranger')).toMatchObject({ status: 'online', titles: ['night-owl', 'coder'] });
+      expect(byName.get('cap_stranger')!.birthdayToday).toBeUndefined();
+      expect(byName.get('cap_blocker')!.status).toBe('invisible');
+    }
     expect(byName.get('cap_hidden')!.status).toBe('invisible');
 
     // Who is online, as a new connection is told: friends (or, without the rules, anyone who didn't block you).
@@ -148,7 +150,8 @@ test.each([
     for (let i = 0; i < 40; i++)
       addUser.run(randomUUID(), `cap_more_${i}`, `More ${i}`, 'unused', Date.now());
     const after = await countReads(async () => {
-      expect((await call(viewer, 'GET', '/api/bootstrap')).users).toHaveLength(45);
+      // New accounts: 40 more for everyone without the rules, nobody new with them.
+      expect((await call(viewer, 'GET', '/api/bootstrap')).users).toHaveLength(privacy ? 3 : 45);
     });
     expect(after - before).toBeLessThan(10);
   } finally {

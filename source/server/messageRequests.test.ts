@@ -53,7 +53,20 @@ function helpers(host: Host) {
     await call('POST', '/api/friends/requests', first.cookie, { username: second.name });
     expect((await call('POST', `/api/friends/${first.id}/accept`, second.cookie)).statusCode).toBe(200);
   };
-  return { call, register, bootstrap, chatIn, start, say, shareServer, befriend };
+  /**
+   * 1.0.2: only friends start chats now, so a request chat is made the way 0.81–1.0.1 left one on a server: started
+   * while they weren't friends (here: friends, the chat, unfriended) and waiting under the other's Message requests.
+   */
+  const legacyRequest = async (from: Person, to: Person) => {
+    await befriend(from, to);
+    const chatId = (await start(from, to)).json().id as string;
+    expect((await call('DELETE', `/api/friends/${to.id}`, from.cookie)).statusCode).toBe(200);
+    host.database.sqlite
+      .prepare('INSERT INTO message_requests (conversation_id, user_id, from_id, created_at) VALUES (?,?,?,?)')
+      .run(chatId, to.id, from.id, Date.now());
+    return chatId;
+  };
+  return { call, register, bootstrap, chatIn, start, say, shareServer, befriend, legacyRequest };
 }
 
 async function pushHost(dataDir: string) {
@@ -85,17 +98,19 @@ test('a non-friend’s direct message waits under Message requests: no badge, pu
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-requests-'));
   const { host, sent } = await pushHost(dataDir);
   try {
-    const { call, register, bootstrap, chatIn, start, say, shareServer, befriend } = helpers(host);
+    const { call, register, bootstrap, chatIn, start, say, shareServer, befriend, legacyRequest } = helpers(host);
     const [amy, bo, dee] = await Promise.all(['rq_amy', 'rq_bo', 'rq_dee'].map(register));
     await shareServer(amy, [bo, dee]);
     await befriend(amy, dee);
+    // 1.0.2: sharing a server isn't enough to start a chat any more.
+    expect((await start(bo, dee)).statusCode).toBe(403);
+    const chatId = await legacyRequest(bo, amy);
     const ready = await bootstrap(amy);
     expect(ready.features).toEqual(expect.arrayContaining(['message-requests', 'edit-history']));
     expect(ready.settings.messageRequests).toBe('requests');
     expect((await call('PUT', '/api/push/subscription', amy.cookie, phone('amy'))).statusCode).toBe(200);
 
     // Bo isn't a friend: an empty chat isn't shown yet; once he writes, it's a request — no unread, no push, no inbox.
-    const chatId = (await start(bo, amy)).json().id as string;
     expect(await chatIn(amy, chatId)).toBeUndefined();
     const first = await say(bo, chatId, 'hi amy');
     expect(first.statusCode, first.body).toBe(200);
@@ -160,18 +175,18 @@ test('replying accepts; declining hides it and later messages until you are frie
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-requests-decline-'));
   const { host, sent } = await pushHost(dataDir);
   try {
-    const { call, register, chatIn, start, say, shareServer, befriend } = helpers(host);
+    const { call, register, chatIn, say, shareServer, befriend, legacyRequest } = helpers(host);
     const [amy, bo, cy] = await Promise.all(['rd_amy', 'rd_bo', 'rd_cy'].map(register));
     await shareServer(amy, [bo, cy]);
 
-    const replied = (await start(bo, amy)).json().id as string;
+    const replied = await legacyRequest(bo, amy);
+    const declined = await legacyRequest(cy, amy);
     await say(bo, replied);
     expect(await chatIn(amy, replied)).toMatchObject({ request: true });
     await say(amy, replied, 'hi bo');
     expect(await chatIn(amy, replied)).not.toHaveProperty('request');
 
     expect((await call('PUT', '/api/push/subscription', amy.cookie, phone('amy'))).statusCode).toBe(200);
-    const declined = (await start(cy, amy)).json().id as string;
     await say(cy, declined);
     expect((await call('POST', `/api/message-requests/${declined}/decline`, amy.cookie)).statusCode).toBe(
       200,
@@ -198,18 +213,18 @@ test('replying accepts; declining hides it and later messages until you are frie
   }
 });
 
-test('"Don\'t allow" refuses new direct chats from non-friends, not friends or accepted chats', async () => {
+test('"Don\'t allow" refuses a waiting request, not friends or accepted chats; non-friends start none (1.0.2)', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'nexus-requests-deny-'));
   const host = await createNexusServer({ dataDir, privacy: HOST_PRIVACY });
   try {
-    const { call, register, chatIn, start, say, shareServer, befriend } = helpers(host);
+    const { call, register, chatIn, start, say, shareServer, befriend, legacyRequest } = helpers(host);
     const [amy, bo, cy, dee] = await Promise.all(['rn_amy', 'rn_bo', 'rn_cy', 'rn_dee'].map(register));
     await shareServer(amy, [bo, cy, dee]);
     await befriend(amy, dee);
-    const accepted = (await start(bo, amy)).json().id as string;
+    const accepted = await legacyRequest(bo, amy);
     await say(bo, accepted);
     await say(amy, accepted);
-    const waiting = (await start(cy, amy)).json().id as string;
+    const waiting = await legacyRequest(cy, amy);
     await say(cy, waiting);
 
     expect((await call('PUT', '/api/message-requests/rule', amy.cookie, { mode: 'nope' })).statusCode).toBe(
@@ -225,15 +240,19 @@ test('"Don\'t allow" refuses new direct chats from non-friends, not friends or a
     await shareServer(eve, [amy]);
     const refused = await start(eve, amy);
     expect(refused.statusCode).toBe(403);
-    expect(refused.json().error).toBe('rn_amy only accepts direct messages from friends.');
+    expect(refused.json().error).toBe(
+      'You can only start a chat with your friends. Add them as a friend first (Friends, then Add friend).',
+    );
     // A request still waiting is refused too; an accepted chat and a friend's carry on.
     expect((await say(cy, waiting)).statusCode).toBe(403);
     expect((await say(bo, accepted)).statusCode).toBe(200);
     const friendChat = (await start(dee, amy)).json().id as string;
     expect((await say(dee, friendChat)).statusCode).toBe(200);
 
-    // "Allow": straight to direct messages.
+    // "Allow" doesn't let a non-friend start one either (1.0.2); a friend's new chat is an ordinary one.
     await call('PUT', '/api/message-requests/rule', amy.cookie, { mode: 'allow' });
+    expect((await start(eve, amy)).statusCode).toBe(403);
+    await befriend(amy, eve);
     const open = (await start(eve, amy)).json().id as string;
     await say(eve, open);
     expect(await chatIn(amy, open)).toMatchObject({ unread: 1 });
@@ -251,8 +270,11 @@ test('direct chats from before 0.81 count as accepted after the upgrade', async 
     const before = helpers(host);
     const [amy, bo] = await Promise.all(['ru_amy', 'ru_bo'].map(before.register));
     await before.shareServer(amy, [bo]);
+    // A chat between people who aren't friends (1.0.2: started while they were, then unfriended).
+    await before.befriend(bo, amy);
     const chatId = (await before.start(bo, amy)).json().id as string;
     await before.say(bo, chatId);
+    expect((await before.call('DELETE', `/api/friends/${amy.id}`, bo.cookie)).statusCode).toBe(200);
     await host.stop();
     // The database as 0.80 left it: no edit history or message request tables, their migration not applied yet.
     const version = migrations.indexOf(EDIT_HISTORY_MIGRATION + MESSAGE_REQUESTS_MIGRATION) + 1;

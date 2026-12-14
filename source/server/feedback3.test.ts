@@ -54,10 +54,10 @@ test('0.40: receipts, inbox, badges, privacy rules, hidden chats, group owners, 
       ]),
     );
 
-    // DM rules: strangers can't start a chat; friends and server-mates can.
+    // DM rules: strangers can't start a chat; friends can (1.0.2: server-mates only once they're friends).
     const stranger = await request('POST', '/api/conversations', ana.cookie, { userIds: [ben.id] });
     expect(stranger.statusCode).toBe(403);
-    expect(stranger.json().error).toMatch(/not friends/);
+    expect(stranger.json().error).toMatch(/only start a chat with your friends/);
     await befriend(ana, 'f3_ben', ben, ana.id);
     const dm = (await request('POST', '/api/conversations', ana.cookie, { userIds: [ben.id] })).json();
     const created = await request('POST', '/api/servers', ana.cookie, { name: 'Feedback Three' });
@@ -66,7 +66,7 @@ test('0.40: receipts, inbox, badges, privacy rules, hidden chats, group owners, 
     const invite = (await request('POST', `/api/servers/${serverId}/invites`, ana.cookie)).json();
     await request('POST', `/api/invites/${invite.code}/join`, cal.cookie);
     expect((await request('POST', '/api/conversations', ana.cookie, { userIds: [cal.id] })).statusCode).toBe(
-      200,
+      403,
     );
 
     // Friends-only presence: Cal shares a server but isn't a friend, so sees no activity or status.

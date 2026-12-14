@@ -39,11 +39,10 @@ final class OrbitUITests: XCTestCase {
     }
 
     private func tapWhenThere(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 20) {
-        if element.waitForExistence(timeout: timeout) {
-            element.tap()
-        } else {
-            XCTFail("Not found: \(what)")
-        }
+        guard element.waitForExistence(timeout: timeout) else { return XCTFail("Not found: \(what)") }
+        // 1.0.2: on a long page (Settings) it can be below the screen; scroll up to it first.
+        for _ in 0..<6 where !element.isHittable { web.swipeUp() }
+        element.tap()
     }
 
     func testEverythingOnAniPhone() throws {

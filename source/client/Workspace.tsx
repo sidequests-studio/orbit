@@ -1656,7 +1656,11 @@ export default function Workspace({
   };
   useEffect(() => {
     if (!socket) return;
-    const refreshFriends = () => void queryClient.invalidateQueries({ queryKey: ['friends'] });
+    // 1.0.2: who you can see follows your friends and requests, so the people list reloads with them.
+    const refreshFriends = () => {
+      void queryClient.invalidateQueries({ queryKey: ['friends'] });
+      void queryClient.invalidateQueries({ queryKey: ['bootstrap'] });
+    };
     const nameOf = (id: string) =>
       alertContext.current.users.find((entry) => entry.id === id)?.displayName ?? 'Someone';
     const requested = ({ fromId, displayName }: { fromId: string; displayName?: string }) => {

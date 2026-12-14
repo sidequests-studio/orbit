@@ -1015,7 +1015,13 @@ export async function createNexusServer(options: NexusOptions = {}) {
     const badges = badgeView.everyone();
     const birthday = people.birthdays();
     const now = new Date();
-    return profiles.list().map((record) =>
+    // 1.0.2 (feedback: a new account must not "show the account to anyone, they have to add them as a friend to see
+    // them"): with the friends rules, only the people this viewer may see (socialRepository visibleIds).
+    const visible = directMessagesNeedFriendship ? new Set(socialStore.visibleIds(viewerId)) : null;
+    return profiles
+      .list()
+      .filter((record) => !visible || visible.has(record.id))
+      .map((record) =>
       userSeenBy(record.id, viewerId, {
         dto: profileDTO(record, badges(record.id)),
         sees: seesPresence(record.id, viewerId, known),
@@ -3684,7 +3690,12 @@ export async function createNexusServer(options: NexusOptions = {}) {
   app.get('/api/users', async (request) => {
     const viewerId = requiredUser(request);
     const { q } = z.object({ q: z.string().max(50).optional() }).parse(request.query);
-    return profiles.search(q ?? '').map((record) => userSeenBy(record.id, viewerId));
+    // 1.0.2: the search finds only people you may see (with the friends rules), never every account.
+    const visible = directMessagesNeedFriendship ? new Set(socialStore.visibleIds(viewerId)) : null;
+    return profiles
+      .search(q ?? '')
+      .filter((record) => !visible || visible.has(record.id))
+      .map((record) => userSeenBy(record.id, viewerId));
   });
 
   app.post('/api/conversations', async (request) => {
@@ -3703,14 +3714,14 @@ export async function createNexusServer(options: NexusOptions = {}) {
             ? 'You blocked this person. Unblock them to message them.'
             : "Couldn't start a conversation with that person.",
         );
-      // 0.53 (#9): a group is only for your friends.
-      if (members.length > 2 && id !== userId && !mayAddToGroup(userId, id))
-        problem(403, `You can only add friends to a group. You're not friends with ${user(id).displayName}.`);
-      if (!mayMessage(userId, id))
-        problem(
-          403,
-          `You're not friends with ${user(id).displayName}. You can message friends and people you share a server with.`,
-        );
+      // 1.0.2 (feedback: "they have to add them as a friend to see them and start conversations with them"): with the
+      // friends rules a new chat, direct or group, is only with friends; a direct chat you already have still opens.
+      if (
+        id !== userId &&
+        !mayAddToGroup(userId, id) &&
+        !(members.length === 2 && socialStore.shareDirectChat(userId, id))
+      )
+        problem(403, 'You can only start a chat with your friends. Add them as a friend first (Friends, then Add friend).');
     }
     if (members.length === 2 && hiddenChats.pinHash(userId)) {
       const other = members.find((memberId) => memberId !== userId)!;

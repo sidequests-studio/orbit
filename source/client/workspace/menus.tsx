@@ -198,7 +198,12 @@ export function personMenu(
   };
   const actions: (MenuItem | false)[] = [
     { label: 'Profile', icon: <UserRound size={16} />, onSelect: () => openProfile(user) },
-    { label: 'Message', icon: <MessageCircle size={16} />, onSelect: () => void openDirectMessage(user) },
+    // 1.0.2: with the friends rules a new chat is only with friends (a chat you already have still opens).
+    (!!conversation || !hostFeatures.includes('dm-rules') || friendIds.has(user.id)) && {
+      label: 'Message',
+      icon: <MessageCircle size={16} />,
+      onSelect: () => void openDirectMessage(user),
+    },
     nicknameItem(user),
   ];
   const voiceGroup: MenuItem = {

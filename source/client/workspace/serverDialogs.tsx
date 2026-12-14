@@ -1288,7 +1288,11 @@ export function NewDmDialog({
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [name, setName] = useState('');
-  const matches = knownPeople(data, friendIds, query).filter((u) =>
+  // 1.0.2: with the friends rules, a new chat is only with friends.
+  const friendsOnly = !!friendIds && !!data.features?.includes('dm-rules');
+  const matches = knownPeople(data, friendIds, query).filter(
+    (u) =>
+      (!friendsOnly || friendIds.has(u.id)) &&
     `${u.username} ${u.displayName}`.toLowerCase().includes(typedUsername(query)),
   );
   // Someone already ticked stays listed (and can be unticked) when the search changes.
@@ -1296,7 +1300,7 @@ export function NewDmDialog({
     .sort((a, b) => Number(!!friendIds?.has(b.id)) - Number(!!friendIds?.has(a.id)));
   // 0.53 (#9): on hosts with the friends rules, a chat with one person may be anyone you can message,
   // but a group is friends only — so a non-friend can't join a choice of two or more.
-  const groupsNeedFriends = !!friendIds && !!data.features?.includes('dm-rules');
+  const groupsNeedFriends = friendsOnly;
   const choseNonFriend = [...chosen].some((id) => !friendIds?.has(id));
   const canPick = (id: string) => !chosen.size || (!choseNonFriend && !!friendIds?.has(id));
   async function submit(event: FormEvent) {
@@ -1320,7 +1324,9 @@ export function NewDmDialog({
       <form className="modal-form" onSubmit={submit}>
         <TextField label="FIND PEOPLE" value={query} onChange={setQuery} placeholder="A friend, a chat, or a full username" />
         {groupsNeedFriends && (
-          <p className="settings-help">A group (2 people or more) is for your friends only.</p>
+          <p className="settings-help">
+            You can start a chat with your friends. To talk to someone new, add them as a friend first.
+          </p>
         )}
         <div className="people-picker">
           {users.map((u) => (
@@ -1352,9 +1358,13 @@ export function NewDmDialog({
           ))}
           {!users.length && (
             <p className="sidebar-hint">
-              {query.trim()
-                ? "Nobody you know is called that. To find someone new, type their full username."
-                : 'Your friends and chats show here. To find someone new, type their full username.'}
+              {friendsOnly
+                ? query.trim()
+                  ? 'None of your friends is called that. To talk to someone new, add them as a friend first.'
+                  : 'Your friends show here. To talk to someone new, add them as a friend first (Friends, then Add friend).'
+                : query.trim()
+                  ? 'Nobody you know is called that. To find someone new, type their full username.'
+                  : 'Your friends and chats show here. To find someone new, type their full username.'}
             </p>
           )}
         </div>

@@ -327,7 +327,10 @@ export function SearchDialog({
       ...(scope === 'servers'
         ? []
         : knownPeople(data, friendIds, query)
-            .filter((u) => !withChat.has(u.id))
+            .filter(
+              (u) =>
+                !withChat.has(u.id) && (!data.features?.includes('dm-rules') || friendIds.has(u.id)),
+            )
             .map((u) => ({
               key: `person:${u.id}`,
               kind: 'person' as const,

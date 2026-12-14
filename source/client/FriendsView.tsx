@@ -52,7 +52,11 @@ export function FriendsView({
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const byId = new Map(users.map((user) => [user.id, user]));
-  const refresh = () => void queryClient.invalidateQueries({ queryKey: ['friends'] });
+  // 1.0.2: who you can see follows your friends and requests, so the people list reloads with them.
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['friends'] });
+    void queryClient.invalidateQueries({ queryKey: ['bootstrap'] });
+  };
   const friendUsers = (friends?.friends ?? []).flatMap((entry) => byId.get(entry.userId) ?? []);
   const online = friendUsers.filter((user) => presenceOf(user, presence, me.id) !== 'offline');
   const incoming = (friends?.incoming ?? []).flatMap((entry) => byId.get(entry.userId) ?? []);

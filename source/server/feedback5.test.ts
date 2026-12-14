@@ -168,7 +168,7 @@ test('0.53: groups, server mutes, usernames, scheduled messages, clearing notes'
     // #9: a group is only for friends.
     const notFriends = await request('POST', '/api/conversations', ana.cookie, { userIds: [ben.id, dee.id] });
     expect(notFriends.statusCode).toBe(403);
-    expect(notFriends.json().error).toMatch(/only add friends/i);
+    expect(notFriends.json().error).toMatch(/only start a chat with your friends/i);
     const created = await request('POST', '/api/conversations', ana.cookie, { userIds: [ben.id] });
     expect(created.statusCode).toBe(200);
     const group = await request('POST', '/api/conversations', ana.cookie, { userIds: [ben.id, cal.id] });

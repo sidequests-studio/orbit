@@ -13,6 +13,13 @@ export interface SocialRepository {
   areFriends(firstId: string, secondId: string): boolean;
   /** 0.40: the two are members of at least one common server. */
   sharesServer(firstId: string, secondId: string): boolean;
+  /**
+   * 1.0.2: the people this user may see — themselves, friends and friend requests either way, the members of their
+   * chats and communities, and the people they blocked. A new account is in nobody's list until they're friends.
+   */
+  visibleIds(userId: string): string[];
+  /** 1.0.2: the two already have a direct chat. */
+  shareDirectChat(firstId: string, secondId: string): boolean;
   /** Accepted friends' ids. */
   friendIds(userId: string): string[];
   /** A request; if the other person already asked you, you become friends. */
@@ -86,6 +93,18 @@ export function createSocialRepository(database: NexusDatabase): SocialRepositor
   const sharedServer = sqlite.prepare(
     'SELECT 1 AS shared FROM server_members a JOIN server_members b ON a.server_id=b.server_id WHERE a.user_id=? AND b.user_id=? LIMIT 1',
   );
+  const visible = sqlite.prepare(
+    `SELECT @user AS id
+     UNION SELECT CASE WHEN user_a=@user THEN user_b ELSE user_a END FROM friendships WHERE user_a=@user OR user_b=@user
+     UNION SELECT m.user_id FROM conversation_members m
+       JOIN conversation_members mine ON mine.conversation_id=m.conversation_id WHERE mine.user_id=@user
+     UNION SELECT m.user_id FROM server_members m JOIN server_members mine ON mine.server_id=m.server_id WHERE mine.user_id=@user
+     UNION SELECT blocked_id FROM blocks WHERE blocker_id=@user`,
+  );
+  const directChat = sqlite.prepare(
+    `SELECT 1 FROM conversations c JOIN conversation_members a ON a.conversation_id=c.id AND a.user_id=?
+     JOIN conversation_members b ON b.conversation_id=c.id AND b.user_id=? WHERE c.kind='dm' LIMIT 1`,
+  );
   const acceptedFriends = sqlite.prepare(
     "SELECT CASE WHEN user_a=? THEN user_b ELSE user_a END AS id FROM friendships WHERE status='accepted' AND (user_a=? OR user_b=?)",
   );
@@ -128,6 +147,12 @@ export function createSocialRepository(database: NexusDatabase): SocialRepositor
     },
     sharesServer(firstId, secondId) {
       return !!sharedServer.get(firstId, secondId);
+    },
+    visibleIds(userId) {
+      return (visible.all({ user: userId }) as { id: string }[]).map((row) => row.id);
+    },
+    shareDirectChat(firstId, secondId) {
+      return !!directChat.get(firstId, secondId);
     },
     friendIds(userId) {
       return (acceptedFriends.all(userId, userId, userId) as { id: string }[]).map((row) => row.id);
