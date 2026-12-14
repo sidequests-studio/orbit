@@ -23,6 +23,13 @@ export const inIOSApp = () => /\bOrbitIOS\//.test(navigator.userAgent);
 /** The iPhone app's own features: accounts and the speaker (0.82.1 and later). */
 export const iosBridge = () => !!handler();
 
+/** 1.0.0: the app asks which Orbit server to join, so the sign-in screen can offer "Change server…". */
+export function iosChangesServer(): boolean {
+  const version = /\bOrbitIOS\/(\d+)\./.exec(navigator.userAgent);
+  return iosBridge() && !!version && Number(version[1]) >= 1;
+}
+export const changeIOSServer = () => void ask({ type: 'server' }).catch(() => undefined);
+
 export const iosAccounts = {
   list: () => ask<AccountList>({ type: 'accounts' }),
   remember: (value: { name: string; username: string }) =>

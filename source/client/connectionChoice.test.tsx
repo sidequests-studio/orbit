@@ -26,7 +26,10 @@ const show = () =>
   );
 const desktop = (remote: boolean) => {
   const chooseConnection = vi.fn(async () => {});
-  window.nexusDesktop = { trustedRemoteInterface: remote, chooseConnection } as unknown as typeof window.nexusDesktop;
+  window.nexusDesktop = {
+    trustedRemoteInterface: remote,
+    chooseConnection,
+  } as unknown as typeof window.nexusDesktop;
   return chooseConnection;
 };
 
@@ -49,4 +52,48 @@ test('on a server: it names the server and offers changing it', () => {
 test('in a browser (no desktop app) nothing is added', () => {
   show();
   expect(screen.queryByText(/Connect to a server instead|Change server/)).toBeNull();
+});
+
+// 1.0.0: the Android and iPhone apps ask which server to join, so their sign-in screen can change it too.
+const phone = (agent: string) => vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(agent);
+
+test('in the Android app 1.0.0: Change server… asks the app', () => {
+  const postMessage = vi.fn();
+  Object.assign(window, { OrbitAndroid: { postMessage, onmessage: null } });
+  phone('Mozilla/5.0 (Linux; Android 15) OrbitAndroid/1.0.0');
+  try {
+    show();
+    expect(screen.getByText(window.location.host)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Change server…' }));
+    expect(postMessage).toHaveBeenCalledWith(JSON.stringify({ type: 'server' }));
+  } finally {
+    delete (window as { OrbitAndroid?: unknown }).OrbitAndroid;
+    vi.restoreAllMocks();
+  }
+});
+
+test('an Android app older than 1.0.0 (it can only open its own server) gets no button', () => {
+  Object.assign(window, { OrbitAndroid: { postMessage: vi.fn(), onmessage: null } });
+  phone('Mozilla/5.0 (Linux; Android 15) OrbitAndroid/0.81.1');
+  try {
+    show();
+    expect(screen.queryByText(/Change server/)).toBeNull();
+  } finally {
+    delete (window as { OrbitAndroid?: unknown }).OrbitAndroid;
+    vi.restoreAllMocks();
+  }
+});
+
+test('in the iPhone app 1.0.0: Change server… asks the app', () => {
+  const postMessage = vi.fn(async () => true);
+  Object.assign(window, { webkit: { messageHandlers: { orbit: { postMessage } } } });
+  phone('Mozilla/5.0 (iPhone) OrbitIOS/1.0.0');
+  try {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Change server…' }));
+    expect(postMessage).toHaveBeenCalledWith({ type: 'server' });
+  } finally {
+    delete window.webkit;
+    vi.restoreAllMocks();
+  }
 });

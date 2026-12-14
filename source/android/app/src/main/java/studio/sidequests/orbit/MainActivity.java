@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
+import android.text.InputType;
 import android.util.Base64;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
@@ -22,10 +23,12 @@ import android.webkit.RenderProcessGoneDetail;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.window.OnBackInvokedDispatcher;
 import androidx.core.app.NotificationManagerCompat;
@@ -63,7 +66,11 @@ public class MainActivity extends Activity {
     /** Orbit is on screen: pushes are left to the page, as a browser tab in front did. */
     static volatile boolean inFront;
 
-    private final Uri origin = Uri.parse(BuildConfig.ORIGIN);
+    /** 1.0.0: the Orbit server picked in the app ("Change server…"), kept over the one the app was built with. */
+    private static final String SERVER = "server";
+
+    /** The Orbit server this app opens; null until one is picked (an app built for no particular server). */
+    private Uri origin;
     private WebView web;
     private JavaScriptReplyProxy page;
     private ValueCallback<Uri[]> picking;
@@ -114,7 +121,8 @@ public class MainActivity extends Activity {
         cookies.setAcceptCookie(true);
         // A call keeps the page at full priority while the screen is off.
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        origin = server();
+        if (origin != null && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(
                     web, "OrbitAndroid", Collections.singleton(originText()), this::onPageMessage);
         }
@@ -129,7 +137,66 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher()
                     .registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         }
-        open(getIntent(), true);
+        if (origin == null) askForServer(null);
+        else open(getIntent(), true);
+    }
+
+    /** The server picked in the app, else the one it was built with (none: the person picks one). */
+    private Uri server() {
+        String picked = getSharedPreferences("app", MODE_PRIVATE).getString(SERVER, null);
+        if (picked != null) return Uri.parse(picked);
+        return BuildConfig.ORIGIN.isEmpty() ? null : Uri.parse(BuildConfig.ORIGIN);
+    }
+
+    /**
+     * 1.0.0: which Orbit server to join — on the first start of an app built for no particular server, and from
+     * "Change server…" on the sign-in screen. The page then asks to sign in or create an account, as in the PC app.
+     */
+    private void askForServer(String problem) {
+        EditText field = new EditText(this);
+        field.setSingleLine(true);
+        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        field.setHint("chat.example.com");
+        if (origin != null) field.setText(originText());
+        int padding = Math.round(20 * getResources().getDisplayMetrics().density);
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(padding, padding / 2, padding, 0);
+        box.addView(field);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle("Your Orbit server")
+                .setMessage(problem != null
+                        ? problem
+                        : "The address of the Orbit server you want to join. Next, you sign in or create an account.")
+                .setView(box)
+                .setCancelable(origin != null)
+                .setPositiveButton("Connect", (shown, which) -> {
+                    Uri chosen = typedServer(field.getText().toString());
+                    if (chosen == null) {
+                        askForServer("That isn't a server address. Type it like chat.example.com or "
+                                + "https://chat.example.com.");
+                    } else useServer(chosen);
+                });
+        if (origin != null) dialog.setNegativeButton("Cancel", null);
+        dialog.show();
+    }
+
+    /** What someone typed ("chat.example.com" means https://chat.example.com) as a server address, or null. */
+    static Uri typedServer(String text) {
+        String value = text == null ? "" : text.trim();
+        if (value.isEmpty()) return null;
+        if (!value.contains("://")) value = "https://" + value;
+        Uri typed = Uri.parse(value);
+        String host = typed.getHost();
+        if (host == null || host.isEmpty() || !"https".equalsIgnoreCase(typed.getScheme())) return null;
+        return Uri.parse("https://" + host.toLowerCase() + (typed.getPort() > 0 ? ":" + typed.getPort() : ""));
+    }
+
+    /** Opens the chosen server from the start (the page, its bridge and its account list all belong to one server). */
+    private void useServer(Uri chosen) {
+        getSharedPreferences("app", MODE_PRIVATE).edit().putString(SERVER, chosen.toString()).apply();
+        if (origin != null && chosen.toString().equals(originText())) return;
+        if (origin != null) Accounts.use(this, 0); // the other server's accounts stay listed under its address
+        recreate();
     }
 
     /**
@@ -169,7 +236,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        open(intent, false);
+        if (origin != null) open(intent, false); // with no server yet, the picker is already showing
     }
 
     /** At start: Orbit, an invite link, or the chat a notification is about. Later: the same, into the open page. */
@@ -242,6 +309,9 @@ public class MainActivity extends Activity {
             case "accounts-switch":
             case "accounts-forget":
                 accounts(data);
+                break;
+            case "server": // "Change server…" on the sign-in screen (client/AuthScreen.tsx)
+                askForServer(null);
                 break;
             default:
                 break;
@@ -457,6 +527,7 @@ public class MainActivity extends Activity {
 
     private boolean sameOrigin(Uri url) {
         return "https".equals(url.getScheme())
+                && origin != null
                 && origin.getHost() != null
                 && origin.getHost().equalsIgnoreCase(url.getHost())
                 && origin.getPort() == url.getPort();
@@ -604,6 +675,19 @@ public class MainActivity extends Activity {
             if (!request.isForMainFrame() || sameOrigin(request.getUrl())) return false;
             leave(request.getUrl());
             return true;
+        }
+
+        /** 1.0.0: the server didn't answer (a wrong address, or no connection): try again or pick another. */
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (!request.isForMainFrame() || isFinishing() || origin == null) return;
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Can't reach the server")
+                    .setMessage(origin.getHost() + " didn't answer (" + error.getDescription()
+                            + "). Check the address and your connection.")
+                    .setPositiveButton("Try again", (shown, which) -> view.reload())
+                    .setNegativeButton("Change server", (shown, which) -> askForServer(null))
+                    .show();
         }
 
         @Override

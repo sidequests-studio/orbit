@@ -16,6 +16,8 @@ import { ageBlockedUntil, deviceId, rememberAgeBlock } from './deviceId';
 import { SignInCode } from './TwoStep';
 import { SignUpConsent } from './legal';
 import { LEGAL_VERSION } from '../shared/legal';
+import { appChangesServer, changeAppServer } from './androidApp';
+import { changeIOSServer, iosChangesServer } from './iosApp';
 
 /**
  * 0.68.1 (bug list): in the desktop app, which server this sign-in is for and a way to change it. Someone who picked
@@ -23,6 +25,22 @@ import { LEGAL_VERSION } from '../shared/legal';
  */
 function ConnectionLine() {
   const desktop = window.nexusDesktop;
+  // 1.0.0: the Android and iPhone apps ask which server to join, like the PC app; this changes it.
+  const changePhoneServer = appChangesServer()
+    ? changeAppServer
+    : iosChangesServer()
+      ? changeIOSServer
+      : null;
+  if (changePhoneServer) {
+    return (
+      <p className="auth-foot auth-connection">
+        Server: <strong>{window.location.host}</strong>{' '}
+        <Button type="button" className="text-button" onClick={changePhoneServer}>
+          Change server…
+        </Button>
+      </p>
+    );
+  }
   if (!desktop?.chooseConnection) return null;
   return (
     <p className="auth-foot auth-connection">

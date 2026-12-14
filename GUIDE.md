@@ -100,15 +100,28 @@ seven days; add `--hours 24` to choose 1–720 hours. Details: [registration inv
 
 ## Step 6 — Everyone connects
 
+Everyone gets the same steps on every device: **pick the server, then sign in or create an account.**
+
 | Device | How to connect |
 |---|---|
-| **Windows or Mac** | Install Orbit from the [releases](https://github.com/sidequests-studio/orbit/releases). Choose **Another Orbit server**, enter `https://your.address`, then **Create an account** with the invitation code. |
+| **Windows or Mac** | Install Orbit from the [releases](https://github.com/sidequests-studio/orbit/releases/latest). Choose **Another Orbit server** and enter `https://your.address`. |
+| **Android** | Install `Orbit-<version>.apk` from the releases. Open it and type the address in **Your Orbit server**. |
+| **iPhone** | Install `Orbit-<version>.ipa` with a sideloading app such as AltStore or Sideloadly. Open it and type the address in **Your Orbit server**. |
 | **Any browser** (computers and phones) | Open `https://your.address`. On a phone you can add it to the home screen. |
-| **Android** | The Android app opens one server, so whoever runs the server builds it with the address, from `source/`: `node scripts/build-android.cjs https://your.address`, and shares the app. |
-| **iPhone** | The same idea: build it with the Apple workflow, then `node scripts/fill-ios-server.cjs` puts your address in. |
 
-To switch to another Orbit server later, use **Change server…** on the sign-in screen, or press **Ctrl+Shift+L** in
-the desktop app.
+Then choose **Sign in**, or **Create an account** with the invitation code from step 5. Someone who already has an
+account on the server, made on their PC for example, picks the same server on their phone and signs in with it: it's
+the same account. The address can be typed without `https://` (`chat.example.com` works).
+
+To switch to another Orbit server later, use **Change server…** on the sign-in screen (or **Ctrl+Shift+L** in the
+desktop app).
+
+**Notifications on Android while the app is closed** go through Firebase, which only works with an app built for
+your server. If you want them, build your own Android app from `source/`, with your own Firebase project's
+`google-services.json` and your own signing key: `node scripts/build-android-app.cjs https://your.address` (see the
+top of that script for what it needs), and give the server the same Firebase project's service account
+(`NEXUS_FIREBASE_SERVICE_ACCOUNT` in [`nexus.env.example`](source/ops/cloud/nexus.env.example)). That app opens your
+server first and can still change server. Browsers and the iPhone app don't use Firebase.
 
 ## Step 7 — Start talking
 

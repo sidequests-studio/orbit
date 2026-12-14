@@ -1,9 +1,13 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script, run directly. */
 // 0.74.0: builds Orbit's Android app (source/android). Run from source/:
-//   node scripts/build-android-app.cjs https://YOURNAME.duckdns.org
+//   node scripts/build-android-app.cjs                                → release/Orbit-<version>.apk
+//   node scripts/build-android-app.cjs https://YOURNAME.duckdns.org   → release/Orbit-<version>-preset.apk
+// 1.0.0: without an address it's the app for everyone: it asks which Orbit server to join, and has no
+// notifications while closed (Firebase only reaches an app from a server set up with the same Firebase project).
+// With one, the app opens that server first and has notifications; "Change server…" still picks another.
 // Uses Java 17 and the Android SDK in %USERPROFILE%\.bubblewrap (set up for 0.70.2), and from D:\orbit-android (or
 // ORBIT_ANDROID_KEY_DIR) the signing key and, for notifications, google-services.json — none of them in the project.
-// Writes release/Orbit-<version>.apk, signed with the same key as every earlier Orbit app (so it installs over them).
+// Writes release/Orbit-<version>[-preset].apk, signed with the same key as every earlier Orbit app (so it installs over them).
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -60,13 +64,14 @@ function run(program, args, options = {}) {
 }
 
 function main() {
-  const origin = new URL(process.argv[2] ?? '');
-  if (origin.protocol !== 'https:') throw new Error('Give the online server as https://…');
+  const origin = process.argv[2] ? new URL(process.argv[2]) : null;
+  if (origin && origin.protocol !== 'https:')
+    throw new Error('Give the server as https://…, or no address at all');
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).version;
   const [major, minor, patch] = version.split('.').map(Number);
   const versionCode = major * 1_000_000 + minor * 1000 + patch; // 0.74.0 → 74000; Android needs it to only go up
   const build = path.join(project, 'app', 'build');
-  const firebase = firebaseResources(path.join(build, 'firebase-res'));
+  const firebase = origin ? firebaseResources(path.join(build, 'firebase-res')) : null;
   fs.mkdirSync(path.join(project, 'app', 'src', 'firebase-none'), { recursive: true });
   fs.writeFileSync(path.join(project, 'local.properties'), `sdk.dir=${sdk.replace(/\\/g, '\\\\')}\n`);
 
@@ -75,7 +80,7 @@ function main() {
     [
       'assembleRelease',
       '--console=plain',
-      `-PorbitOrigin=${origin.origin}`,
+      ...(origin ? [`-PorbitOrigin=${origin.origin}`] : []),
       `-PorbitVersionName=${version}`,
       `-PorbitVersionCode=${versionCode}`,
       ...(firebase ? [`-PorbitFirebaseRes=${firebase}`] : []),
@@ -86,7 +91,7 @@ function main() {
   const tools = path.join(sdk, 'build-tools', BUILD_TOOLS);
   const unsigned = path.join(build, 'outputs', 'apk', 'release', 'app-release-unsigned.apk');
   const aligned = path.join(build, 'orbit-aligned.apk');
-  const out = path.join(__dirname, '..', 'release', `Orbit-${version}.apk`);
+  const out = path.join(__dirname, '..', 'release', `Orbit-${version}${origin ? '-preset' : ''}.apk`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   run(path.join(tools, windows ? 'zipalign.exe' : 'zipalign'), ['-f', '-p', '4', unsigned, aligned]);
   // The password is read from its file by apksigner itself: it never appears on a command line.

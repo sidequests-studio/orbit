@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/sidequests-studio/orbit/security/advisories/new
+    about: Please don't post security problems in a public issue.
+  - name: How to set up an Orbit server
+    url: https://github.com/sidequests-studio/orbit/blob/main/GUIDE.md
+    about: The step-by-step guide.

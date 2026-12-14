@@ -1,6 +1,6 @@
 {
   "name": "nexus-local",
-  "version": "0.82.2",
+  "version": "1.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -45,7 +45,9 @@
       "branding.json",
       "shared/branding.mjs",
       "package.json",
-      "assets/orbit.png"
+      "assets/orbit.png",
+      "!**/node_modules/thread-stream/.*/**",
+      "!**/node_modules/fastify/docs/**"
     ],
     "asar": true,
     "npmRebuild": false,

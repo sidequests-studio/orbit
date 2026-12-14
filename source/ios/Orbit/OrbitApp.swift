@@ -26,10 +26,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// The server this copy of the app opens: `origin` in orbit-server.json inside the app, written into the built
-/// .ipa by scripts/fill-ios-server.cjs (the address is never in the project). https only, or http on this device.
+/// The server this copy of the app opens: the one picked in the app (1.0.0), else `origin` in orbit-server.json
+/// inside the app, written into a built .ipa by scripts/fill-ios-server.cjs (empty: the person picks one). https
+/// only, or http on this device.
 enum ServerAddress {
+    private static let picked = "server"
+
     static func load(bundle: Bundle = .main) -> URL? {
+        if let text = UserDefaults.standard.string(forKey: picked), let url = parse(text) { return url }
         guard let file = bundle.url(forResource: "orbit-server", withExtension: "json"),
               let data = try? Data(contentsOf: file),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -45,5 +49,20 @@ enum ServerAddress {
         else { return nil }
         let local = host == "127.0.0.1" || host == "localhost"
         return scheme == "https" || (scheme == "http" && local) ? url : nil
+    }
+
+    static func save(_ url: URL) { UserDefaults.standard.set(url.absoluteString, forKey: picked) }
+
+    /// What someone typed ("chat.example.com" means https://chat.example.com): only the scheme, host and port stay.
+    static func typed(_ text: String) -> URL? {
+        var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return nil }
+        if !value.contains("://") { value = "https://" + value }
+        guard let url = parse(value), let host = url.host else { return nil }
+        var parts = URLComponents()
+        parts.scheme = url.scheme?.lowercased()
+        parts.host = host.lowercased()
+        parts.port = url.port
+        return parts.url
     }
 }

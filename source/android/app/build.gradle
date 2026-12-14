@@ -1,11 +1,12 @@
-// 0.74.0: Orbit's Android app. scripts/build-android-app.cjs passes the online server, the version and the Firebase
-// values (from D:\orbit-android\google-services.json) — none of them are kept in the project.
+// 0.74.0: Orbit's Android app. scripts/build-android-app.cjs passes the version and, for an app made for one server,
+// that server and the Firebase values (from D:\orbit-android\google-services.json) — none of them are kept in the
+// project. 1.0.0: without a server the app asks which one to join.
 plugins {
     id 'com.android.application'
 }
 
 def property = { String name, String fallback -> providers.gradleProperty(name).getOrElse(fallback) }
-def origin = property('orbitOrigin', 'https://orbit.invalid')
+def origin = property('orbitOrigin', '')
 
 android {
     namespace 'studio.sidequests.orbit'
@@ -19,7 +20,7 @@ android {
         versionName property('orbitVersionName', 'dev')
         buildConfigField 'String', 'ORIGIN', "\"${origin}\""
         // Invite links (https://<server>/invite/…) open in the app; the server's assetlinks.json vouches for it.
-        manifestPlaceholders = [orbitHost: new URI(origin).host]
+        manifestPlaceholders = [orbitHost: origin ? new URI(origin).host : 'orbit.invalid']
     }
     buildFeatures {
         buildConfig true

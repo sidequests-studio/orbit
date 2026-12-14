@@ -6,8 +6,15 @@ cloud machine or a computer you control, and everyone in your group connects to 
 
 It runs on **Windows**, **Mac**, **Android**, **iPhone** and in any modern **browser**.
 
-**New here? Start with the [step-by-step guide](GUIDE.md):** what the server is, how to set one up and how everyone
-connects to it.
+## Quick start
+
+- **Joining a server someone gave you?** [Download Orbit](#download) for your device (or just open the server's
+  address in a browser), enter the server's address, then sign in, or create an account with the invitation code
+  they gave you. Already have an account there, say from your PC? Sign in with it on your phone too: it's the same
+  account.
+- **Setting up Orbit for a company, a school or a group?** Follow the [step-by-step guide](GUIDE.md). It's for
+  someone comfortable with a Linux server, a domain name and HTTPS.
+- **Just looking?** Install the Windows app and choose **Use this computer**: a private Orbit on that PC only.
 
 ## How it works
 
@@ -54,15 +61,26 @@ Get the newest version from the [latest release](https://github.com/sidequests-s
 |---|---|
 | `Orbit Setup <version>.exe` | The Windows app. Uninstall it any time from Windows Settings → Apps → Orbit. |
 | `Orbit-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | The Mac app (Apple chip / Intel). |
-| `Orbit-<version>-cloud-server.zip` | The server, to run Orbit online for friends on other networks. |
+| `Orbit-<version>.apk` | The Android app. |
+| `Orbit-<version>.ipa` | The iPhone app. |
+| `Orbit-<version>-cloud-server.zip` | The server, for whoever runs Orbit for a group ([guide](GUIDE.md)). |
 | `Orbit-<version>-SHA256.txt` | SHA-256 checksums of the files above. |
 
-The Android and iPhone apps open one particular Orbit server, so whoever runs a server builds them with its
-address: `node scripts/build-android.cjs https://your.server` (Android), and the Apple workflow plus
-`node scripts/fill-ios-server.cjs` (iPhone). Any browser works too: open your server's address.
+Every app asks which Orbit server to join the first time you open it; then you sign in or create an account.
+**Change server…** on the sign-in screen switches to another one. Any browser works too: open the server's address.
 
-The Windows installer isn't code-signed yet, so Windows may say "Windows protected your PC": choose **More info →
-Run anyway**. We've applied for free code signing — see [Code signing policy](#code-signing-policy).
+Orbit isn't in the app stores and its apps aren't code-signed yet, so each system asks once whether you trust them:
+
+- **Windows** may say "Windows protected your PC": choose **More info → Run anyway**. We've applied for free code
+  signing; see [Code signing policy](#code-signing-policy).
+- **Mac:** open the app, then allow it in **System Settings → Privacy & Security → Open Anyway**.
+- **Android:** allow your browser or file manager to install apps when Android asks.
+- **iPhone:** install the `.ipa` with a sideloading app such as AltStore or Sideloadly, signed with your own Apple
+  ID. With a free Apple ID, the app has to be refreshed every 7 days.
+
+The Android app from this page doesn't get notifications while it's closed: those go through a Firebase project
+set up for one server. A server's admin can build an Android app for their own server that does
+([guide, step 6](GUIDE.md#step-6--everyone-connects)).
 
 ## What Orbit does
 

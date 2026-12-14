@@ -19,6 +19,7 @@ export type AppAudio = { routes: AppAudioRoute[]; current: string | null };
 const PUSH_WAIT_MS = 20_000;
 /** 0.75.0: the app that shares the phone's screen (older ones can't; they say their version in the user agent). */
 const SCREEN_APP_VERSION = [0, 75, 0];
+const SERVER_APP_VERSION = [1, 0, 0];
 /** A phone's screen goes as JPEG frames from the app: a share stays readable at this size and rate without a lag. */
 const SCREEN_LONGEST_SIDE = 1280;
 const SCREEN_FPS = 12;
@@ -128,13 +129,20 @@ export function chooseAppAudio(id: string) {
   postToApp({ type: 'audio-route', id });
 }
 
-/** 0.75.0 (feedback: "i can't share my screen", then "Yes, build it"): this app can share the phone's screen. */
-export function appSharesScreen(): boolean {
+/** The Android app is this version or newer (it names its version in the user agent). */
+function appAtLeast(minimum: number[]): boolean {
   const version = / OrbitAndroid\/(\d+)\.(\d+)\.(\d+)/.exec(navigator.userAgent)?.slice(1).map(Number);
   if (!inAndroidApp() || !version) return false;
-  const at = version.findIndex((part, index) => part !== SCREEN_APP_VERSION[index]);
-  return at < 0 || version[at] > SCREEN_APP_VERSION[at];
+  const at = version.findIndex((part, index) => part !== minimum[index]);
+  return at < 0 || version[at] > minimum[at];
 }
+
+/** 0.75.0 (feedback: "i can't share my screen", then "Yes, build it"): this app can share the phone's screen. */
+export const appSharesScreen = () => appAtLeast(SCREEN_APP_VERSION);
+
+/** 1.0.0: the app asks which Orbit server to join, so the sign-in screen can offer "Change server…". */
+export const appChangesServer = () => appAtLeast(SERVER_APP_VERSION);
+export const changeAppServer = () => postToApp({ type: 'server' });
 
 /** The biggest number a constraint allows (a number, or {max, ideal, exact}). */
 function largest(value: unknown): number | undefined {
@@ -326,7 +334,9 @@ export const appAccounts = {
   remember: (value: { name: string; username: string }) =>
     askAccounts({ type: 'accounts-remember', name: value.name, username: value.username }).then(() => true),
   switchTo: (value: { url?: string; slot?: number; add?: boolean }) =>
-    askAccounts({ type: 'accounts-switch', ...(value.add ? { add: true } : { slot: value.slot }) }).then(() => true),
+    askAccounts({ type: 'accounts-switch', ...(value.add ? { add: true } : { slot: value.slot }) }).then(
+      () => true,
+    ),
   forget: (value: { url: string; slot: number }) =>
     askAccounts({ type: 'accounts-forget', slot: value.slot }).then(() => true),
 };

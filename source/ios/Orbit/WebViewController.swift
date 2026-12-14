@@ -6,7 +6,7 @@ import WebKit
 
 final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate,
     WKScriptMessageHandlerWithReply {
-    private let server: URL?
+    private var server: URL?
     private let background = UIColor(red: 7 / 255, green: 8 / 255, blue: 10 / 255, alpha: 1)
     private var webView: WKWebView!
     private var downloads: [ObjectIdentifier: URL] = [:]
@@ -25,6 +25,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         super.viewDidLoad()
         view.backgroundColor = background
         startWebView()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if server == nil && presentedViewController == nil { askForServer() }
     }
 
     /// The page on the account in use (Accounts, AppBridge.swift); a switch starts it again on the other one.
@@ -64,17 +69,61 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     private func openServer() {
         guard let server else {
-            showMessage("This copy of Orbit has no server address. Ask whoever gave it to you for the right file.")
+            showMessage("Choose the Orbit server you want to join.", change: true)
             return
         }
         webView.load(URLRequest(url: server))
     }
 
-    private func showMessage(_ text: String, retry: Bool = false) {
+    /// 1.0.0: which Orbit server to join — on the first start of a copy built for no particular server, and from
+    /// "Change server…" on the sign-in screen. The page then asks to sign in or create an account, as in the PC app.
+    private func askForServer(_ problem: String? = nil) {
+        let alert = UIAlertController(
+            title: "Your Orbit server",
+            message: problem
+                ?? "The address of the Orbit server you want to join. Next, you sign in or create an account.",
+            preferredStyle: .alert
+        )
+        alert.addTextField { field in
+            field.placeholder = "chat.example.com"
+            field.text = self.server?.absoluteString
+            field.keyboardType = .URL
+            field.autocapitalizationType = .none
+            field.autocorrectionType = .no
+            field.clearButtonMode = .whileEditing
+        }
+        alert.addAction(UIAlertAction(title: "Connect", style: .default) { [weak self, weak alert] _ in
+            let typed = alert?.textFields?.first?.text ?? ""
+            // After this alert has gone, so another one can show.
+            DispatchQueue.main.async {
+                guard let self else { return }
+                guard let url = ServerAddress.typed(typed) else {
+                    return self.askForServer(
+                        "That isn’t a server address. Type it like chat.example.com or https://chat.example.com."
+                    )
+                }
+                self.useServer(url)
+            }
+        })
+        if server != nil { alert.addAction(UIAlertAction(title: "Cancel", style: .cancel)) }
+        present(alert, animated: true)
+    }
+
+    /// Opens the chosen server from the start; the accounts of another server are signed in there, not here.
+    private func useServer(_ url: URL) {
+        ServerAddress.save(url)
+        guard url != server else { return }
+        if server != nil { Accounts.use(0) }
+        server = url
+        startWebView()
+    }
+
+    private func showMessage(_ text: String, retry: Bool = false, change: Bool = false) {
         let escaped = text
             .replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "<", with: "&lt;")
-        let button = retry ? "<p><a href=\"orbit-retry:\">Try again</a></p>" : ""
+        let button = (retry ? "<p><a href=\"orbit-retry:\">Try again</a></p>" : "")
+            + (change ? "<p><a href=\"orbit-server:\">Change server</a></p>" : "")
         webView.loadHTMLString(
             """
             <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -120,6 +169,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         guard let url = action.request.url else { return decisionHandler(.cancel) }
         if url.scheme == "orbit-retry" {
             openServer()
+            return decisionHandler(.cancel)
+        }
+        if url.scheme == "orbit-server" {
+            askForServer()
             return decisionHandler(.cancel)
         }
         if action.shouldPerformDownload { return decisionHandler(.download) }
@@ -202,6 +255,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             Accounts.forget(slot) { removed in
                 replyHandler(removed ? true : nil, removed ? nil : "Could not remove it. Try again in a moment.")
             }
+        case "server": // "Change server…" on the sign-in screen (client/AuthScreen.tsx)
+            replyHandler(true, nil)
+            DispatchQueue.main.async { self.askForServer() }
         case "audio":
             replyHandler(AudioRoutes.page(), nil)
         case "audio-choose":
@@ -222,7 +278,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let code = (error as NSError).code
         // A cancelled page (another one started) or one handed to a download isn't a failure.
         if code == NSURLErrorCancelled || code == 102 { return }
-        showMessage("Can’t reach the Orbit server. Check your internet connection.", retry: true)
+        let name = server?.host ?? "the Orbit server"
+        showMessage("Can’t reach \(name). Check the address and your internet connection.", retry: true, change: true)
     }
 
     // iOS may stop a page in the background to free memory; without this it would come back blank.
