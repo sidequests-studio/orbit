@@ -1,0 +1,69 @@
+/* 0.81 (Day 1, gap day): pronouns, mutual servers and friends, private notes, Delete my account. */
+.profile-card-pronouns {
+  margin-top: -8px;
+}
+.profile-mutuals details + details {
+  margin-top: 8px;
+}
+.profile-mutuals summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.profile-mutuals ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-mutuals li button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.profile-mutuals li button:hover,
+.profile-mutuals li button:focus-visible {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.profile-mutuals details p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.profile-note {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.profile-note:focus {
+  border-color: var(--line);
+  outline: none;
+}
+.profile-card-body section .profile-note-help {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.delete-account-servers {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.delete-account-servers li + li {
+  margin-top: 6px;
+}

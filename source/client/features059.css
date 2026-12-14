@@ -1,0 +1,1481 @@
+/* 0.59 (Day 1 features), numbered by the feedback list. Imported last. */
+
+/* #1, #2: forum channels — a list of posts, each with its own thread. */
+.forum-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.forum-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 8px;
+  color: var(--muted);
+}
+.forum-head strong {
+  color: var(--text);
+  font-family: var(--nx-font-display);
+  font-size: calc(15px * var(--text-scale, 1));
+}
+.forum-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.forum-filter input {
+  width: 160px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  outline: none;
+}
+.forum-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 4px 16px 12px;
+  overflow-y: auto;
+}
+.forum-post,
+.thread-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--nx-fast) ease,
+    background-color var(--nx-fast) ease;
+}
+.forum-post:hover,
+.thread-list-item:hover,
+.forum-post[data-open] {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.forum-post-pending {
+  cursor: default;
+  opacity: 0.75;
+}
+.forum-post-pending[data-failed] {
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+  opacity: 1;
+}
+.forum-post-body {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.forum-post-title {
+  overflow: hidden;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forum-post-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+  font-size: calc(13.5px * var(--text-scale, 1));
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.forum-post small,
+.thread-list-item small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.forum-post-actions {
+  display: flex;
+  gap: 6px;
+}
+.forum-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.forum-title-input {
+  margin: 0 14px -2px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 6px 6px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14.5px * var(--text-scale, 1));
+  font-weight: 700;
+  outline: none;
+}
+.forum-title-input:focus {
+  border-color: var(--accent);
+}
+.forum-filter:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.message-title {
+  margin: 2px 0 4px;
+  font-family: var(--nx-font-display);
+  font-size: calc(17px * var(--text-scale, 1));
+}
+.thread-list-item {
+  padding: 10px;
+  border-radius: 12px;
+}
+
+/* #6: slow mode. */
+.slow-mode-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 6px 6px;
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.slow-mode-note[data-waiting] {
+  color: #8fd0ff;
+}
+
+/* #6, #21: the channel's kind and rules in Channel settings. */
+.channel-modes {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.channel-modes h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.channel-mode-choices {
+  display: grid;
+  gap: 8px;
+}
+.channel-mode-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.channel-mode-choice[data-active] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.channel-mode-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.channel-mode-choice:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.channel-mode-choice span {
+  display: grid;
+  gap: 2px;
+}
+.channel-mode-choice small {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+/* #21: "Got it" under announcements. */
+.ack-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+}
+.ack-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+}
+.ack-button.done {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+.ack-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.ack-who:disabled {
+  cursor: default;
+}
+.ack-faces {
+  display: inline-flex;
+}
+.ack-faces > * {
+  margin-left: -6px;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.ack-faces > :first-child {
+  margin-left: 0;
+}
+
+/* #5, #20, #22: the Saved window — bookmarks, read later, reminders. */
+.saved-rail-button {
+  position: relative;
+}
+.saved-count-badge {
+  background: var(--accent) !important;
+  color: var(--accent-on) !important;
+}
+.saved-dialog {
+  width: min(620px, calc(100vw - 32px));
+}
+.saved-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.saved-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+}
+.saved-tabs button.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+}
+.saved-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  font-size: calc(11px * var(--text-scale, 1));
+  text-align: center;
+}
+.saved-list {
+  display: grid;
+  gap: 8px;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+}
+.saved-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.saved-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.saved-body {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.saved-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.saved-meta,
+.saved-body small {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.saved-meta strong {
+  color: var(--text);
+}
+.saved-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* #24: countdowns at the top of a chat. */
+.countdown-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px 0;
+}
+.countdown-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px 4px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.countdown-chip svg {
+  color: var(--accent);
+}
+.countdown-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.countdown-chip[data-done] {
+  border-color: color-mix(in srgb, #ffcf5c 60%, transparent);
+  background: color-mix(in srgb, #ffcf5c 14%, transparent);
+}
+.countdown-chip .icon-button {
+  width: 22px;
+  height: 22px;
+}
+.countdown-when {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* #22: reminder and birthday notes under the bell. */
+.note-drop .bell-drop-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+/* #3: voice messages — the recording bar over the message box, and the player in the chat. */
+.composer-box {
+  position: relative;
+}
+.voice-recording {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 7px 0 14px;
+  border-radius: inherit;
+  background: var(--panel);
+}
+.voice-recording-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  /* Three gentle blinks, then it stays lit (nothing runs forever while you talk). */
+  animation: nx-pop 0.9s ease-in-out 3;
+}
+.voice-recording-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.voice-recording-bars {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  overflow: hidden;
+}
+.voice-recording-bars i {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.voice-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(340px, 100%);
+  margin: 4px 0;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.voice-play {
+  position: relative;
+  flex: none;
+  border-radius: 50% !important;
+  background: var(--accent) !important;
+  color: var(--accent-on) !important;
+}
+/* 0.65.2: still fetching the sound — a ring turns around the button. */
+.voice-player[data-waiting] .voice-play::after {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid transparent;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: voice-wait 0.8s linear infinite;
+  content: '';
+}
+@keyframes voice-wait {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.voice-wave {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.voice-wave i {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+}
+.voice-wave i[data-played] {
+  background: var(--accent);
+}
+.voice-time {
+  min-width: 34px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+.voice-speed {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* #4: personal emoji — in text, in reactions, big when a message is only emoji, and in the picker. */
+img.custom-emoji {
+  display: inline-block;
+  width: auto;
+  height: 1.4em;
+  max-width: 3em;
+  margin: 0 1px;
+  vertical-align: -0.3em;
+  object-fit: contain;
+}
+.markdown-body[data-emoji-only] img.custom-emoji {
+  height: 44px;
+  max-width: 88px;
+}
+.reactions img.reaction-emoji {
+  height: 18px;
+  vertical-align: -4px;
+}
+.emoji-custom-row {
+  display: grid;
+  gap: 4px;
+  padding: 2px 0 6px;
+}
+.emoji-custom-row small {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.emoji-custom-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.emoji-custom-grid img.custom-emoji {
+  height: 26px;
+  max-width: 40px;
+  margin: 0;
+}
+.custom-emoji-settings {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.custom-emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.custom-emoji-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.custom-emoji-tile img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.custom-emoji-tile code {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.custom-emoji-tile .icon-button {
+  width: 26px;
+  height: 26px;
+}
+
+/* #23: math and code. */
+.markdown-body .katex {
+  font-size: 1.08em;
+}
+/* 0.81.1 (security): inline maths paints only inside its own box. \smash with \raisebox, \mathllap or a negative
+   \kern drew a forged line over earlier messages. clip, not hidden, keeps the text baseline; display maths is
+   clipped by .katex-display already and keeps its block layout. */
+.markdown-body :not(.katex-display) > .katex {
+  display: inline-block;
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
+}
+.markdown-body .katex-display {
+  margin: 6px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.markdown-body .hljs-comment,
+.markdown-body .hljs-quote {
+  color: #7d8590;
+  font-style: italic;
+}
+.markdown-body .hljs-number,
+.markdown-body .hljs-symbol,
+.markdown-body .hljs-bullet {
+  color: #f6b26b;
+}
+.markdown-body .hljs-title,
+.markdown-body .hljs-title.function_,
+.markdown-body .hljs-section {
+  color: #7cc7ff;
+}
+.markdown-body .hljs-type,
+.markdown-body .hljs-built_in,
+.markdown-body .hljs-class {
+  color: #d2a8ff;
+}
+.markdown-body .hljs-meta,
+.markdown-body .hljs-variable,
+.markdown-body .hljs-template-variable {
+  color: #ff9bce;
+}
+.markdown-body .hljs-deletion {
+  color: #ff7b72;
+}
+.markdown-body .hljs-addition {
+  color: #7ee787;
+}
+
+/* #11: the name in the profile capsule opens "Set a status" (it was plain text). */
+button.user-panel-name {
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.user-panel-name:hover strong {
+  color: var(--accent);
+}
+button.user-panel-name:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.status-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+.status-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.status-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13.5px * var(--text-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+}
+.status-preset small {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 500;
+}
+.status-preset[data-active] {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.status-custom {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.status-custom input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font: inherit;
+}
+.status-custom .status-emoji-input {
+  flex: none;
+  width: 52px;
+  text-align: center;
+}
+.status-actions,
+.birthday-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.status-actions .text-button {
+  margin-right: auto;
+}
+
+/* #9: birth dates, the birthday line in a channel, locked accounts. */
+.birth-date-fields {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr 1fr;
+  gap: 8px;
+}
+.birth-date-fields:not(:has(select:nth-child(3))) {
+  grid-template-columns: 0.8fr 1.4fr;
+}
+.birthday-settings {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.birthday-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 16px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #ffb86b 45%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, #ff7ab8 12%, transparent),
+    color-mix(in srgb, #ffcf5c 12%, transparent)
+  );
+}
+.birthday-row-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.birthday-row-copy strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.birthday-row-copy span {
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.locked-accounts {
+  display: grid;
+  gap: 8px;
+}
+.locked-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.locked-account > span {
+  flex: 1;
+}
+.locked-account small {
+  color: var(--muted);
+}
+
+/* #16, #17: focus mode and quiet hours. */
+.focus-settings {
+  display: grid;
+  gap: 12px;
+}
+.focus-people {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.focus-people-title {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.focus-people > input {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.focus-people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.focus-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.focus-person:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.quiet-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.quiet-days button {
+  min-width: 46px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.quiet-days button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+}
+
+/* #13: the soundboard. */
+.soundboard-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+.soundboard-volume {
+  display: grid;
+  grid-template-columns: 1fr 160px 40px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.soundboard-volume small {
+  color: var(--muted);
+  text-align: right;
+}
+.soundboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.soundboard-sound {
+  position: relative;
+  display: flex;
+}
+.soundboard-sound > button,
+.soundboard-add {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13.5px * var(--text-scale, 1));
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.soundboard-sound > button:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.soundboard-sound > button:active {
+  scale: 0.97;
+}
+.soundboard-sound .icon-button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--panel);
+  opacity: 0;
+}
+.soundboard-sound:hover .icon-button,
+.soundboard-sound .icon-button:focus-visible {
+  opacity: 1;
+}
+.soundboard-add {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+/* #15: raising a hand in a live broadcast. */
+.call-note .raise-hand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+.raised-hands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.raised-hand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #ffd166 16%, transparent);
+}
+
+/* #25: drawing and pointing on a shared screen. */
+.screen-draw {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.screen-draw-canvas {
+  position: absolute;
+  pointer-events: none;
+}
+.screen-draw[data-drawing] .screen-draw-canvas {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+.screen-draw-tools {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(10, 11, 14, 0.72);
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity var(--nx-fast) ease;
+}
+.call-tile:hover .screen-draw-tools,
+.screen-draw[data-drawing] .screen-draw-tools,
+.screen-draw-tools:focus-within {
+  opacity: 1;
+}
+.screen-draw-tools .icon-button {
+  width: 28px;
+  height: 28px;
+  color: #fff;
+}
+.screen-draw-tools .icon-button.active {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+.screen-draw-color {
+  width: 18px;
+  height: 18px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.screen-draw-color[aria-pressed='true'] {
+  border-color: #fff;
+}
+.screen-draw-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  color: #fff;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.screen-draw-people {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 4px;
+}
+.screen-draw-people button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: calc(11px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.draw-request .call-note-action + .call-note-action {
+  margin-left: 6px;
+}
+
+/* #8: games in a chat. */
+.game-card {
+  display: grid;
+  gap: 10px;
+  width: min(420px, 100%);
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.game-card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.game-card header > svg {
+  color: var(--accent);
+}
+.game-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.game-status {
+  flex: 1;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.game-status[data-turn] {
+  color: var(--accent);
+  font-weight: 800;
+}
+.game-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+.game-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.game-player small {
+  color: var(--muted);
+}
+.game-player-empty {
+  width: 22px;
+  height: 22px;
+  border: 1px dashed var(--line);
+  border-radius: 50%;
+}
+.game-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.ttt-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 210px;
+}
+.ttt-cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font-family: var(--nx-font-display);
+  font-size: calc(34px * var(--text-scale, 1));
+  font-weight: 800;
+  cursor: pointer;
+}
+.ttt-cell:disabled {
+  cursor: default;
+}
+.ttt-cell:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.ttt-cell[data-mark='X'] {
+  color: var(--accent);
+}
+.ttt-cell[data-mark='O'] {
+  color: #ff9bce;
+}
+.ttt-cell[data-line] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: min(360px, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.chess-square {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: #e9dcc0;
+  font-size: clamp(18px, 4.6vw, 34px);
+  line-height: 1;
+  cursor: pointer;
+}
+.chess-square[data-dark] {
+  background: #9a7b5b;
+}
+.chess-square:disabled {
+  cursor: default;
+}
+.chess-square[data-last] {
+  box-shadow: inset 0 0 0 100px rgba(255, 220, 90, 0.35);
+}
+.chess-square[data-selected] {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.chess-square[data-target]::after {
+  content: '';
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.35);
+}
+.chess-square[data-check] {
+  box-shadow: inset 0 0 18px 4px rgba(230, 40, 60, 0.85);
+}
+.chess-piece {
+  color: #1b1b1b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.chess-piece[data-white] {
+  color: #fff;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 1px #000;
+}
+.chess-promotion {
+  display: flex;
+  gap: 6px;
+}
+.chess-promotion button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #e9dcc0;
+  font-size: calc(30px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.chess-moves {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.draw-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.draw-scores li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.draw-scores svg {
+  color: #ffd166;
+}
+.new-game-dialog {
+  width: min(500px, calc(100vw - 32px));
+}
+.game-choices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.game-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.game-choice span {
+  display: grid;
+  gap: 2px;
+}
+.game-choice small {
+  color: var(--muted);
+}
+.game-choice[data-active] {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.draw-room {
+  width: min(860px, calc(100vw - 32px));
+}
+.draw-room-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: calc(13.5px * var(--text-scale, 1));
+}
+.draw-word {
+  flex: 1;
+  font-family: var(--nx-font-display);
+  font-size: calc(20px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.draw-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.draw-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: #fff;
+  touch-action: none;
+}
+.draw-canvas[data-drawing] {
+  cursor: crosshair;
+}
+.draw-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.draw-tools .screen-draw-color {
+  box-shadow: 0 0 0 1px var(--line);
+}
+.draw-feed {
+  max-height: 120px;
+  margin-top: 8px;
+  overflow-y: auto;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.draw-feed p {
+  margin: 2px 0;
+}
+.draw-feed p[data-good] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.draw-guess {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.draw-guess input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font: inherit;
+}
+
+/* #18: temporary invite links. */
+.invite-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* #27: who can join — approval and a question. */
+.join-rules {
+  display: grid;
+  gap: 10px;
+}
+.join-requests {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.join-request {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.join-request > span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.join-request small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+/* #19: the quick switcher shows where a channel is and who a person is. */
+.search-results button .switcher-detail {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.search-results button[data-unread] > span {
+  font-weight: 800;
+}
+
+/* #26: the made-up chats behind the decoy PIN use the real chat look. */
+.decoy-chat .message-main {
+  display: flex;
+  flex-direction: column;
+}
+.decoy-list {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 0;
+  overflow-y: auto;
+}
+.decoy-chat .composer-box textarea {
+  flex: 1;
+  resize: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.decoy-pin-settings {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+/* The birthday question must be answered (or log out), so it has no close button. */
+.birthday-prompt .modal-head > .icon-button {
+  display: none;
+}
+.game-card footer button,
+.ack-bar button,
+.forum-post-actions button,
+.status-actions button,
+.join-request button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+/* 0.62 (#6): Connect Four, word chain and trivia. */
+.c4-board {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  width: min(300px, 100%);
+  padding: 6px;
+  border-radius: 12px;
+  background: #1f4fbf;
+}
+.c4-column {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.c4-column:not(:disabled):hover {
+  background: #ffffff22;
+}
+.c4-column:disabled {
+  cursor: default;
+}
+.c4-cell {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--main);
+}
+.c4-cell[data-disc='R'] {
+  background: #ef4444;
+}
+.c4-cell[data-disc='Y'] {
+  background: #facc15;
+}
+.c4-cell[data-line] {
+  box-shadow: 0 0 0 3px #fff;
+}
+.chain-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chain-words li {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.chain-words li:last-child {
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+}
+.chain-form {
+  display: flex;
+  gap: 6px;
+}
+.chain-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+.trivia-question {
+  display: grid;
+  gap: 8px;
+}
+.trivia-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.trivia-choices button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.trivia-last {
+  margin: 0;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--muted);
+}

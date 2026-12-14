@@ -1,0 +1,182 @@
+/* The 0.59.0 bug list. Imported last, so these rules win ties. */
+
+/* #1, #2.2: speaking is an outline round the picture. The picture is a <span>, and the old
+   `.call-view .call-tile span { position: static }` beat the rule that lifts it above the speaking shape, so the
+   shape covered the whole picture while someone talked.
+   0.60 bug list #3: `inset: auto` — the old `.video-tile span { left: 8px; bottom: 6px }` moved the now-relative
+   picture 8px right and 6px up, so the shape showed beside it instead of behind it. */
+.call-view .call-tile .call-tile-avatar-ring > .call-tile-avatar {
+  position: relative;
+  z-index: 1;
+  inset: auto;
+}
+
+/* #2.3: whoever talks in a call you aren't in gets the ring on the "Call in progress" bar too. */
+.call-in-progress-avatars .avatar.speaking {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 0 0 2px var(--main),
+    0 0 0 4px var(--accent);
+}
+
+/* #7: call problems pop up at the top, springing in and out like Orbit's other notes. */
+.call-error.call-error-popup {
+  position: fixed;
+  z-index: 40;
+  /* Under the title bar and the top bar of chats and servers. */
+  top: 96px;
+  left: 50%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(460px, calc(100vw - 32px));
+  padding: 12px 10px 12px 14px;
+  translate: -50% 0;
+  border: 1px solid color-mix(in srgb, var(--danger, #ff6b81) 45%, var(--line, #ffffff20));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface, #1b1d23) 94%, transparent);
+  box-shadow: 0 14px 34px #0008;
+  backdrop-filter: blur(20px);
+  color: var(--text, #fff);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.call-error-popup > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--danger, #ff6b81);
+}
+.call-error-popup-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.4;
+}
+.call-error-popup-text span {
+  color: var(--muted, #b6b8c8);
+}
+
+/* #3: "Playing VALORANT" — the game's name in bold. */
+.activity-game {
+  color: inherit;
+  font-weight: 750;
+}
+
+/* #6: the profile's row of buttons (Games for now); the pressed one opens its part underneath. */
+.profile-card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.profile-card-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color var(--nx-fast, 0.12s) ease,
+    border-color var(--nx-fast, 0.12s) ease;
+}
+.profile-card-button:hover,
+.profile-card-button.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.profile-card-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.profile-card-button svg {
+  color: var(--accent);
+}
+.profile-card-button-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  text-align: center;
+}
+.profile-played {
+  animation: nx-rise var(--nx-med, 0.2s) var(--nx-ease, ease) backwards;
+}
+.profile-played-empty {
+  margin: 2px 8px 6px;
+}
+
+/* #12: your own emoji in the :name suggestions. */
+.emoji-suggestion-menu .emoji-glyph img.custom-emoji {
+  max-width: 24px;
+  height: 22px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* #9: a reminder that went off, in the chat where you set it (only you see it). */
+.reminder-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 560px;
+  margin: 6px 16px 6px 60px;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  animation: nx-rise var(--nx-med, 0.2s) var(--nx-ease, ease) backwards;
+}
+.conversation-intro .reminder-card {
+  margin: 14px auto 0;
+  text-align: left;
+}
+.reminder-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+.reminder-card-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reminder-card-text small {
+  color: var(--muted);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+/* #14: a long report no longer pushes its buttons off to the right — like a file with a long name, the text is
+   cut with "…" and the buttons stay next to it. (The list was a grid whose one column grew to the report's
+   full width.) */
+.problem-report-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.problem-report-list li {
+  min-width: 0;
+}
+.problem-report-list li > a.secondary-button,
+.problem-report-list li > button {
+  flex: none;
+}
+a.problem-report-all {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  text-decoration: none;
+}

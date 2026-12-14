@@ -1,0 +1,237 @@
+/* 0.70 (phones, step 1): one column below 700 px — the list (chats, or a server's channels) or what's open, never
+   both; Back returns to the list. The query matches PHONE_QUERY in phone.ts (0.80.3: and a phone held sideways). */
+@media (max-width: 700px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  #root,
+  .loading-screen {
+    /* What's left above the on-screen keyboard (phone.ts), else the visible height. */
+    height: var(--orbit-viewport-height, 100dvh);
+    min-height: 0;
+  }
+  /* 0.82.1: the small call window takes a corner, not most of the screen. */
+  .mini-call {
+    width: min(220px, 56vw);
+  }
+  /* 0.82.1: where an iPhone's keyboard slid the visible part of the screen to (phone.ts). */
+  #root {
+    position: relative;
+    top: var(--orbit-viewport-top, 0px);
+  }
+  .auth-screen {
+    min-height: var(--orbit-viewport-height, 100dvh);
+  }
+  /* [data-phone]: the main window only — pop-out windows copy its classes, not this. */
+  .app-shell[data-phone]:not(.appearance-preview) {
+    /* 0.70.1: what you see — a phone's 100vh is the screen with the address bar hidden, so the message box sat
+       below the edge and the page scrolled. */
+    height: var(--orbit-viewport-height, 100dvh);
+    min-width: 0; /* the desktop keeps 760 px */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 0;
+    padding: 0;
+  }
+  /* The window's own bar (back/forward, the place's name) is for the desktop — kept in the desktop app (its
+     minimise/close buttons are there), which only gets here zoomed in. */
+  .app-shell[data-phone] > .title-bar:not(.desktop) {
+    display: none;
+  }
+  /* [data-phone]: over the desktop's gutter rules (they use :has, which counts for more). */
+  .app-shell[data-phone] > .secondary-sidebar,
+  .app-shell[data-phone] > .workspace-main {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-shell[data-phone] > .secondary-sidebar {
+    width: auto !important; /* over the desktop's dragged width */
+    flex-basis: auto !important;
+    min-width: 0;
+    max-width: none; /* 0.80.3: the desktop keeps it to 390 px; a phone held sideways is wider */
+  }
+  .app-shell[data-phone] > .secondary-sidebar .sidebar-resize-grip {
+    display: none;
+  }
+  .app-shell[data-phone='list'] > .workspace-main,
+  .app-shell[data-phone='main'] > .secondary-sidebar,
+  .app-shell[data-phone='main'] > .server-rail {
+    display: none;
+  }
+  .app-shell[data-phone] > .details-sidebar {
+    display: none;
+  }
+}
+
+/* The top bar on a phone (it shows with the list only): the mode button, search, saved, the bell and you on the
+   first line; the pinned chats or the servers, scrolling sideways, on the second. */
+@media (max-width: 700px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  .app-shell[data-phone] > .server-rail {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 4px;
+    margin: 0;
+    padding: 6px 8px 4px;
+  }
+  .app-shell[data-phone] .server-rail .rail-mode-strip {
+    display: contents;
+  }
+  .app-shell[data-phone] .server-rail > *,
+  .app-shell[data-phone] .server-rail .rail-mode-search {
+    order: 1;
+  }
+  .app-shell[data-phone] .server-rail .rail-mode-strip > :not(.rail-mode-search) {
+    order: 3;
+  }
+  /* The line break between the two lines. */
+  .app-shell[data-phone] > .server-rail::after {
+    content: '';
+    flex-basis: 100%;
+    order: 2;
+  }
+  .app-shell[data-phone] .server-rail .rail-mode-search {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .app-shell[data-phone] .server-rail .rail-divider,
+  .app-shell[data-phone] .server-rail .rail-spacer,
+  .app-shell[data-phone] .server-rail .user-panel-name,
+  .app-shell[data-phone] .server-rail .user-panel > .icon-button:not(:last-child) {
+    display: none;
+  }
+  .app-shell[data-phone] .server-rail .rail-scroller {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* What's open, on a phone: the header keeps the name readable, and the hover buttons on messages give way to the
+   long-press menu (it has Reply, React, Thread, Copy, Edit…). */
+@media (max-width: 700px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  .app-shell[data-phone] .conversation-header {
+    gap: 4px;
+    padding-inline: 6px 8px;
+  }
+  .app-shell[data-phone] .conversation-header > svg,
+  .app-shell[data-phone] .conversation-header .header-topic {
+    display: none;
+  }
+  .app-shell[data-phone] .conversation-header > h1 {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-shell[data-phone] .conversation-header .header-pill {
+    gap: 0;
+    padding: 2px;
+  }
+  .app-shell[data-phone] .message-actions {
+    display: none !important;
+  }
+  /* Keys and keyboard shortcuts are for a keyboard. */
+  .app-shell[data-phone] .composer-toolbar > span:not(.char-counter) {
+    display: none;
+  }
+  .app-shell[data-phone] .composer-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* Windows on a phone: small ones stay in the middle (and above the keyboard); Settings takes the whole screen. */
+@media (max-width: 700px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  .modal-content {
+    width: calc(100vw - 16px);
+    max-height: calc(var(--orbit-viewport-height, 100dvh) - 16px);
+  }
+  .modal-content.user-settings-dialog {
+    inset: 0;
+    transform: none;
+    width: 100%;
+    height: var(--orbit-viewport-height, 100dvh);
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .settings-home-profile,
+  .settings-topic-title {
+    flex-wrap: wrap;
+  }
+  .settings-topic-title > h2 {
+    white-space: nowrap;
+  }
+}
+
+/* Fingers, not a mouse: bigger buttons where there's room for them. */
+@media (max-width: 700px) and (pointer: coarse), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  .app-shell[data-phone] .conversation-header .icon-button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .app-shell[data-phone] .composer .icon-button,
+  .app-shell[data-phone] .server-rail .user-panel-avatar,
+  .app-shell[data-phone] .server-rail .user-panel > .icon-button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .app-shell[data-phone] .secondary-sidebar .icon-button,
+  .app-shell[data-phone] .secondary-sidebar .row-menu {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .app-shell[data-phone] .composer-toolbar > button {
+    min-width: 32px;
+    min-height: 32px;
+  }
+  /* A long press opens Orbit's menu, not the phone's own (text selection, the link callout); text boxes still work. */
+  .app-shell[data-phone] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .app-shell[data-phone] :is(input, textarea, [contenteditable='true']) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* iPhones zoom the whole page into a text box whose letters are smaller than this. */
+  input,
+  textarea,
+  select {
+    font-size: calc(16px * var(--text-scale, 1)) !important;
+  }
+  /* 0.71: a phone's call buttons fill the bar and are big enough for a thumb. */
+  .app-shell[data-phone] .call-view .call-controls {
+    width: calc(100% - 16px);
+    max-width: 460px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .app-shell[data-phone] .call-view .call-controls .call-control {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 52px;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .app-shell[data-phone] .call-view .call-controls .call-control svg {
+    width: 21px;
+    height: 21px;
+  }
+  .app-shell[data-phone] .call-view .call-controls .call-control.leave-call {
+    flex-grow: 1.4;
+    max-width: 72px;
+    aspect-ratio: auto;
+    align-self: stretch;
+  }
+  /* 0.80: "Are you talking?" sits above a phone's call buttons, not over them (Leave, Deafen and the camera
+     couldn't be pressed while it showed). */
+  .app-shell[data-phone] .muted-talk-prompt {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  }
+}

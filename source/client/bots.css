@@ -1,0 +1,81 @@
+/* 0.81 (Day 1, bot builder): a bot's post, and Server settings → Bots. */
+.bot-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent, #8c7bfa) 22%, transparent);
+  color: var(--accent, #8c7bfa);
+}
+.bot-tag {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent, #8c7bfa);
+  color: #fff;
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.bot-plain {
+  color: var(--muted, #a7a8b8);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+/* 0.81 (release): beside a reply, in search, pins, saved messages and the inbox. */
+.bot-avatar-small {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+}
+.bot-list {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.bot-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, #ffffff1c);
+}
+.bot-item .private-channel-choice {
+  margin: 0;
+  flex: 1 1 260px;
+}
+.bot-item .settings-actions {
+  margin: 0;
+}
+.bot-editor {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--line, #ffffff1c);
+  border-radius: 12px;
+}
+.bot-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 13px;
+  padding: 0;
+  border: 0;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.bot-choices legend {
+  margin-bottom: 7px;
+  padding: 0;
+  color: var(--muted, #a7a8b8);
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.bot-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "studio.sidequests.orbit",
+      "sha256_cert_fingerprints": [
+        "C4:E5:D9:65:17:8B:19:D0:7D:61:F9:9A:24:F0:F2:2F:0C:4D:0E:C2:84:19:2F:07:B1:00:04:22:6F:04:84:03"
+      ]
+    }
+  }
+]

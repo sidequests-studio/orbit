@@ -1,0 +1,6 @@
+YOURNAME.duckdns.org {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3497 {
+        header_up X-Nexus-Client-IP {remote_host}
+    }
+}

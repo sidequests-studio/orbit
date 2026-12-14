@@ -1,0 +1,449 @@
+/* Session 1 bug fixes (after 0.57.0), numbered by the feedback list. Imported last. */
+
+/* #14: the loading screen's moving logo, small, in just the part that's loading. */
+.loading-spot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 28px 0;
+}
+.loading-spot.compact {
+  padding: 12px 0;
+}
+
+/* #4: someone being rung has a tile like everyone in the call; the ring pulses inside it.
+   0.58: the pulse is the picture's own shape (the ring's ::before below) instead of a rounded box. */
+.call-tile-ringing .call-tile-avatar-ring::before {
+  animation: call-ring-pulse 1.6s ease-out infinite;
+}
+@keyframes call-ring-pulse {
+  0% {
+    opacity: 0.85;
+    scale: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    scale: 1.28;
+  }
+}
+.call-view .call-tile .call-tile-ringing-state {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  animation: nx-blink 1.4s ease-in-out infinite;
+}
+
+/* #8: speaking is an outline that follows the picture's shape. It was a 7px solid shape behind the
+   picture, which read as thick. 0.58 (session 2 #1, #2): 3px (the shape behind the picture reaches 3px past
+   it: the ring's 4px padding minus 1px) and it breathes while they talk; the frame round the whole tile is
+   back, breathing too. The picture itself doesn't grow, so nothing covers its edge. */
+.call-tile-avatar-ring::before {
+  inset: 1px;
+}
+.call-tile-avatar-ring,
+.call-tile-avatar-ring::before {
+  border-radius: calc(var(--avatar) * 0.34 + 3px);
+}
+.call-tile-avatar-ring[data-shape='square'],
+.call-tile-avatar-ring[data-shape='square']::before {
+  border-radius: calc(var(--avatar) * 0.12 + 3px);
+}
+.call-tile-avatar-ring[data-shape='circle'],
+.call-tile-avatar-ring[data-shape='circle']::before {
+  border-radius: 50%;
+}
+.call-tile[data-speaking='true'] .call-tile-avatar-ring {
+  box-shadow: none;
+  animation: none;
+  scale: 1;
+}
+.call-tile[data-speaking='true'] .call-tile-avatar-ring::before {
+  animation: call-speak-outline 1.3s ease-in-out infinite;
+}
+@keyframes call-speak-outline {
+  50% {
+    opacity: 0.6;
+    scale: 1.035;
+  }
+}
+.call-tile[data-speaking='true']::after {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+  animation: call-speak-frame 1.3s ease-in-out infinite;
+}
+@keyframes call-speak-frame {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* #9: the ringed O sat a little low next to "rbit" (it was centred on the line box, which reaches down
+   into the space below the letters); centre it on the capital letters instead. */
+.ringed-o {
+  transform: translate(-50%, -57%);
+}
+
+/* #17: Ctrl+A and dragging only pick up text worth copying: messages, profile text and what you type. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.markdown-body,
+.text-file-body,
+.profile-card-body h2,
+.profile-card-handle,
+.profile-card-bio,
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* #28: a long text-file name ends in "…" and the download button keeps its place. */
+.text-file-name {
+  grid-template-columns: minmax(0, 1fr);
+}
+.text-file-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text-file-head > .icon-button {
+  flex: none;
+}
+
+/* #31: sub-headings inside Appearance (h4, so the settings menu lists only "Appearance"). */
+.appearance-subhead {
+  margin: 18px 0 6px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* #18: colours come from rows of solid swatches. */
+.swatch-field {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.swatch-label {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    scale var(--nx-fast) ease,
+    box-shadow var(--nx-fast) ease;
+}
+.swatch:hover {
+  scale: 1.08;
+}
+.swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--text);
+}
+.swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.swatch-extra {
+  width: auto;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+.swatch-extra span {
+  color: #000;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 700;
+}
+
+/* #32: a small window in the chosen colours. */
+.theme-preview {
+  position: relative;
+  margin: 10px 0 14px;
+  padding: 26px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text);
+}
+.theme-preview-tag {
+  position: absolute;
+  top: 7px;
+  left: 12px;
+  color: var(--muted);
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.theme-preview-panel {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 24px 12px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.theme-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.theme-preview-card > div {
+  display: grid;
+  gap: 2px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.theme-preview-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 34%;
+  background: linear-gradient(135deg, var(--accent), oklch(from var(--accent) l c calc(h + 52)));
+  color: var(--accent-on, #000);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 800;
+}
+.theme-preview-accent-text {
+  color: var(--accent);
+  font-weight: 700;
+}
+.theme-preview-buttons {
+  display: flex;
+  gap: 8px;
+}
+.theme-preview-button,
+.theme-preview-gradient {
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.theme-preview-button {
+  background: var(--surface);
+}
+.theme-preview-gradient {
+  background: linear-gradient(135deg, var(--accent), oklch(from var(--accent) l c calc(h + 52)));
+  color: var(--accent-on, #000);
+}
+
+/* #19: finished themes and your saved ones. */
+.theme-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.theme-card {
+  position: relative;
+}
+.theme-card-pick {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.theme-card[data-selected] .theme-card-pick {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.theme-card-swatch {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.theme-card-name {
+  overflow: hidden;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-card-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* #31: everything about your own theme sits under Advanced. */
+.appearance-advanced {
+  margin: 6px 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.appearance-advanced > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* #20: the banner crop is a wide strip with the profile card's rounded top corners. */
+.crop-viewport[data-shape='banner'] {
+  border-radius: 14px;
+}
+
+/* #23, #25: the game being played is one bar: icon, bold name (the store link) and a clear running time. */
+.profile-playing {
+  gap: 12px;
+  padding: 10px 12px;
+}
+.profile-playing-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.profile-playing-name {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 800;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.profile-playing-name {
+  cursor: pointer;
+}
+button.profile-playing-name:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+button.profile-playing-name:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.profile-playing-time {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.profile-playing-time time {
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.profile-game {
+  align-items: center;
+}
+.profile-game > span:not(.game-icon) {
+  flex: 1;
+}
+.profile-game > .game-icon {
+  flex: none;
+}
+
+/* #24: the game's own icon. */
+.game-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+.game-icon.large {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+.game-icon.fallback {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+.profile-playing .game-icon.fallback svg {
+  color: var(--accent);
+}
+
+/* #27: whiteboard — your pen (a dot) or eraser (a ring) at its real size, name tags on other people's pens,
+   and who drew the line under the pointer. */
+.whiteboard-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.whiteboard-canvas {
+  display: block;
+}
+.whiteboard-canvas[data-can-draw='true'] {
+  cursor: none;
+}
+.whiteboard-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+.whiteboard-cursor[data-tool='eraser'] {
+  border: 1.5px solid #16181d;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.9);
+}
+.whiteboard-pen-tag {
+  position: absolute;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #16181d;
+  color: #fff;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 700;
+  white-space: nowrap;
+  translate: 10px -130%;
+  pointer-events: none;
+}
+.whiteboard-author {
+  position: absolute;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgb(22 24 29 / 0.92);
+  color: #fff;
+  font-size: calc(12px * var(--text-scale, 1));
+  white-space: nowrap;
+  translate: 12px 14px;
+  pointer-events: none;
+}

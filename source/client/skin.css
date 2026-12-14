@@ -1,0 +1,6943 @@
+/*
+  Orbit skin — visual identity + motion layer.
+  Imported after style.css and overrides it by source order.
+  Animations here never use !important, so the app's "Reduce motion" setting
+  and the system reduced-motion preference still switch all of them off.
+*/
+
+/* ───────────────────────── 1. Foundations ───────────────────────── */
+
+:root {
+  --nx-font: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --nx-font-display: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --nx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nx-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --nx-spring: linear(
+    0,
+    0.19 5%,
+    0.56 11%,
+    0.9 18%,
+    1.07 24%,
+    1.13 29%,
+    1.12 35%,
+    1.04 46%,
+    1 55%,
+    0.99 66%,
+    1
+  );
+  --nx-fast: 0.14s;
+  --nx-med: 0.26s;
+  --nx-slow: 0.46s;
+  --nx-gap: 10px;
+  --nx-radius: 18px;
+  color: #f3f4f6;
+  background: #07080a;
+  font-family: var(--nx-font);
+}
+
+.app-shell {
+  --bg: #07080a;
+  --rail: #0c0d10;
+  --sidebar: #101115;
+  --main: #121318;
+  --panel: #101115;
+  --surface: #1b1d23;
+  --surface-hover: #262931;
+  --text: #f3f4f6;
+  --muted: #8d919c;
+  --line: #ffffff12;
+  --accent: #c4f24a;
+  --accent-strong: #a5d82c;
+  --accent-on: #0a0b0d;
+  --green: #3ee6a4;
+  --amber: #ffb650;
+  --danger: #ff7285;
+  /* 0.78: text on a solid --danger (count badges, the red button): 4.5:1 in every theme. */
+  --danger-on: #12060a;
+  --link: #9fd0ff;
+  /* 0.81: role name colours (shared/roleColors.ts), 4.5:1 on every surface of each theme (themeContrast.test). */
+  --role-red: #f87171;
+  --role-orange: #fb923c;
+  --role-amber: #fbbf24;
+  --role-yellow: #facc15;
+  --role-lime: #a3e635;
+  --role-green: #4ade80;
+  --role-teal: #2dd4bf;
+  --role-cyan: #22d3ee;
+  --role-blue: #60a5fa;
+  --role-indigo: #818cf8;
+  --role-violet: #a78bfa;
+  --role-pink: #f472b6;
+  --nx-shadow: 0 18px 50px -24px #000c, 0 2px 6px #0004;
+}
+.theme-aurora {
+  --bg: #04100f;
+  --rail: #071816;
+  --sidebar: #0a1d1b;
+  --main: #0c2220;
+  --panel: #0a1d1b;
+  --surface: #133230;
+  --surface-hover: #1b4441;
+  --text: #ebfffb;
+  --muted: #8fb5af;
+  --line: #d6fffa16;
+  --accent: #5eead4;
+  --accent-strong: #37cdb5;
+  --accent-on: #04100f;
+  --danger: #ff8a99;
+  --link: #a5d8ff;
+  /* 0.81: lighter where the midnight shade is under 4.5:1 on aurora's lighter surfaces. */
+  --role-red: #fca5a5;
+  --role-blue: #93c5fd;
+  --role-indigo: #a5b4fc;
+  --role-violet: #c4b5fd;
+  --role-pink: #f9a8d4;
+}
+.theme-light {
+  --bg: #e9ebf0;
+  --rail: #dfe2e9;
+  --sidebar: #f6f7f9;
+  --main: #ffffff;
+  --panel: #f6f7f9;
+  --surface: #eceef2;
+  --surface-hover: #dfe2e9;
+  --text: #16181d;
+  --muted: #5a606c;
+  --line: #0b0c0e14;
+  --accent: #317000;
+  --accent-strong: #2a6100;
+  --accent-on: #ffffff;
+  --green: #08704c;
+  --amber: #8f5612;
+  --danger: #b8263f;
+  --danger-on: #ffffff;
+  --link: #1d52ac;
+  /* 0.81: role colours dark enough for light surfaces. */
+  --role-red: #b91c1c;
+  --role-orange: #9a3412;
+  --role-amber: #92400e;
+  --role-yellow: #854d0e;
+  --role-lime: #3f6212;
+  --role-green: #166534;
+  --role-teal: #115e59;
+  --role-cyan: #155e75;
+  --role-blue: #1d4ed8;
+  --role-indigo: #4338ca;
+  --role-violet: #6d28d9;
+  --role-pink: #be185d;
+  --nx-shadow: 0 18px 44px -26px #1b253f55, 0 1px 3px #1b253f1a;
+}
+.app-shell {
+  /* Everything below is derived from the accent, so custom accents keep working. */
+  --nx-accent2: oklch(from var(--accent) l c calc(h + 52));
+  --nx-grad: linear-gradient(135deg, var(--accent), var(--nx-accent2));
+  --nx-tint: color-mix(in srgb, var(--accent) 13%, transparent);
+  --nx-tint-strong: color-mix(in srgb, var(--accent) 24%, transparent);
+  --nx-glow: color-mix(in srgb, var(--accent) 45%, transparent);
+  --nx-bubble: color-mix(in srgb, var(--text) 6%, transparent);
+  --nx-bubble-hover: color-mix(in srgb, var(--text) 9.5%, transparent);
+  --nx-glass: color-mix(in srgb, var(--sidebar) 84%, transparent);
+  --nx-glass-main: color-mix(in srgb, var(--main) 90%, transparent);
+  font-family: var(--nx-font);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 22%, transparent) transparent;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent, #c4f24a) 38%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent, #c4f24a);
+  outline-offset: 2px;
+}
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease,
+    border-color var(--nx-fast) ease,
+    box-shadow var(--nx-med) var(--nx-ease),
+    opacity var(--nx-fast) ease,
+    scale var(--nx-med) var(--nx-spring),
+    translate var(--nx-med) var(--nx-ease);
+}
+button:not(:disabled):active {
+  scale: 0.96;
+}
+h1,
+h2,
+h3,
+.sidebar-title strong,
+.eyebrow,
+.section-heading,
+.thread-section-heading {
+  font-family: var(--nx-font-display);
+}
+
+/* ───────────────────────── 2. Shell layout: floating islands ───────────────────────── */
+
+.app-shell:not(.appearance-preview) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: var(--nx-gap);
+  row-gap: 0;
+  padding: 0 var(--nx-gap) var(--nx-gap);
+  background: var(--bg);
+  position: relative;
+  isolation: isolate;
+  /* clip (not hidden): the shell must never become scrollable, even by script or focus. */
+  overflow: clip;
+  transition: background-color var(--nx-slow) ease;
+}
+/* Ambient light behind the islands. 0.52: it no longer drifts — the endless drift made the
+   GPU redraw every glass panel's backdrop blur on every frame, even with nothing happening.
+   The lights sit where the drift used to spend most of its time. */
+.app-shell:not(.appearance-preview)::before,
+.app-shell:not(.appearance-preview)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+}
+.app-shell:not(.appearance-preview)::before {
+  width: 46vw;
+  height: 40vh;
+  left: -8vw;
+  top: -16vh;
+  background: color-mix(in srgb, var(--accent) 42%, transparent);
+  translate: 8vw 5vh;
+  scale: 1.12;
+}
+.app-shell:not(.appearance-preview)::after {
+  width: 40vw;
+  height: 44vh;
+  right: -10vw;
+  bottom: -20vh;
+  background: color-mix(in srgb, var(--nx-accent2) 34%, transparent);
+  translate: -9vw -6vh;
+  scale: 1.1;
+}
+.theme-light:not(.appearance-preview)::before,
+.theme-light:not(.appearance-preview)::after {
+  opacity: 0.3;
+}
+
+.app-shell > .title-bar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.app-shell > .server-rail {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-bottom: var(--nx-gap);
+}
+.app-shell > .secondary-sidebar {
+  grid-column: 1;
+  grid-row: 3;
+}
+.app-shell > .workspace-main {
+  grid-column: 2;
+  grid-row: 3;
+}
+.app-shell > .details-sidebar {
+  grid-column: 3;
+  grid-row: 3;
+}
+/* A missing side panel must not leave a doubled gutter. */
+.app-shell:not(:has(> .secondary-sidebar)) > .workspace-main {
+  margin-left: calc(var(--nx-gap) * -1);
+}
+.app-shell:not(:has(> .details-sidebar)) > .workspace-main {
+  margin-right: calc(var(--nx-gap) * -1);
+}
+@media (width <= 850px) {
+  .app-shell > .workspace-main {
+    margin-right: calc(var(--nx-gap) * -1);
+  }
+}
+
+.app-shell > .secondary-sidebar,
+.app-shell > .workspace-main,
+.app-shell > .details-sidebar {
+  border: 1px solid var(--line);
+  border-radius: var(--nx-radius);
+  box-shadow: var(--nx-shadow);
+  transition:
+    background-color var(--nx-slow) ease,
+    border-color var(--nx-slow) ease;
+}
+.app-shell > .secondary-sidebar,
+.app-shell > .details-sidebar {
+  background: var(--nx-glass);
+  backdrop-filter: blur(26px) saturate(1.35);
+}
+.app-shell > .workspace-main {
+  background: var(--nx-glass-main);
+  backdrop-filter: blur(26px) saturate(1.35);
+  overflow: hidden;
+}
+/* 0.63 (Day 3): over the normal soft glow the blur can't be seen (the panels are 84–90 % solid; checked side by side)
+   but it costs ~45 MB of graphics memory — so it's only on when there's a picture behind (your own, or a server's). */
+/* 0.65.2: three plain selectors — the :is() at the end was checked against every element on the page. */
+.app-shell:not([data-custom-image='true']) > .secondary-sidebar,
+.app-shell:not([data-custom-image='true']) > .workspace-main,
+.app-shell:not([data-custom-image='true']) > .details-sidebar {
+  backdrop-filter: none;
+}
+.app-shell > .secondary-sidebar {
+  animation: nx-island-left var(--nx-slow) var(--nx-ease) backwards;
+}
+.app-shell > .workspace-main {
+  animation: nx-island-up var(--nx-slow) var(--nx-ease) 0.04s backwards;
+}
+.app-shell > .details-sidebar {
+  overflow: hidden;
+  animation: nx-island-right var(--nx-slow) var(--nx-ease) 0.08s backwards;
+}
+
+/* ───────────────────────── 3. Spaces bar (servers as tabs) ───────────────────────── */
+
+.server-rail {
+  flex-direction: row;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 50px;
+  padding: 2px 4px 0;
+  background: transparent;
+  border: 0;
+  position: relative;
+  animation: nx-drop var(--nx-slow) var(--nx-ease) backwards;
+}
+.rail-servers,
+.rail-shortcuts {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-height: none;
+  padding: 6px 2px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.rail-shortcuts {
+  max-width: 34%;
+}
+.rail-divider {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+}
+.rail-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--muted);
+  font-family: var(--nx-font-display);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease,
+    border-color var(--nx-fast) ease,
+    box-shadow var(--nx-med) var(--nx-ease),
+    scale var(--nx-med) var(--nx-spring),
+    translate var(--nx-med) var(--nx-spring);
+}
+.rail-icon:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+  border-radius: 13px;
+  transform: none;
+  translate: 0 -2px;
+}
+.rail-icon.active {
+  background: var(--nx-tint);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  color: var(--accent);
+  border-radius: 13px;
+  transform: none;
+  box-shadow: 0 8px 26px -14px var(--nx-glow);
+}
+.theme-light .rail-icon.active {
+  color: var(--accent-strong);
+}
+/* The base left-edge marker becomes a glowing underline. */
+.rail-icon.active::before {
+  left: 14px;
+  right: 14px;
+  bottom: -9px;
+  width: auto;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+  animation: nx-underline var(--nx-med) var(--nx-ease) backwards;
+}
+/* With the motion script running, one shared underline glides between tabs instead. */
+.server-rail[data-nx-indicator] .rail-icon.active::before {
+  display: none;
+}
+.nx-rail-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--nx-grad);
+  box-shadow: 0 0 16px var(--accent);
+  pointer-events: none;
+  transition:
+    translate var(--nx-slow) var(--nx-spring),
+    width var(--nx-slow) var(--nx-ease),
+    opacity var(--nx-med) ease;
+}
+/* Server tabs: short tag (the initials) followed by the full name. */
+.rail-server-item {
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.rail-server-item:nth-child(2) {
+  animation-delay: 40ms;
+}
+.rail-server-item:nth-child(3) {
+  animation-delay: 80ms;
+}
+.rail-server-item:nth-child(4) {
+  animation-delay: 120ms;
+}
+.rail-server-item:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+.rail-server-item > .rail-icon {
+  padding: 0 14px 0 11px;
+}
+.rail-name {
+  max-width: 15ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-family: var(--nx-font);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.72;
+  transition: opacity var(--nx-fast) ease;
+}
+.rail-icon:hover .rail-name,
+.rail-icon.active .rail-name {
+  opacity: 1;
+}
+.home-icon,
+.home-icon:hover,
+.home-icon.active {
+  width: 40px;
+  padding: 0;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+  border-color: transparent;
+}
+.home-icon.active {
+  box-shadow: 0 8px 26px -10px var(--nx-glow);
+}
+.home-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.add-rail {
+  color: var(--green);
+}
+.add-rail:hover svg {
+  rotate: 90deg;
+}
+.rail-icon svg {
+  transition: rotate var(--nx-med) var(--nx-spring);
+}
+/* 0.78: a 24px target (WCAG 2.5.8), centred where the 18px one was. */
+.rail-order-button {
+  top: -9px;
+  right: -9px;
+  bottom: auto;
+  width: 24px;
+  height: 24px;
+  background: var(--surface);
+  opacity: 0;
+  scale: 0.6;
+}
+.rail-server-item:hover .rail-order-button,
+.rail-server-item:focus-within .rail-order-button,
+.rail-order-button[data-state='open'] {
+  opacity: 1;
+  scale: 1;
+}
+.rail-unread {
+  top: -3px;
+  right: -3px;
+  bottom: auto;
+  border-color: var(--bg);
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--nx-glow);
+  /* 0.52: pings three times when it appears, then rests (a glow animation repaints every frame). */
+  animation: nx-ping 2.2s ease-out 3;
+}
+.rail-notification-count {
+  border-color: var(--bg);
+  background: var(--danger);
+  color: var(--danger-on);
+  font-family: var(--nx-font);
+  letter-spacing: 0;
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+.shortcut-icon {
+  width: 40px;
+  height: 40px;
+}
+
+/* ───────────────────────── 4. Sidebar island ───────────────────────── */
+
+.sidebar-title {
+  flex: 0 0 58px;
+  height: 58px;
+  padding: 0 12px 0 18px;
+  box-shadow: none;
+}
+.sidebar-title strong {
+  font-size: calc(17px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.sidebar-scroll {
+  padding: 12px 8px;
+  position: relative;
+}
+.quick-search {
+  height: 36px;
+  margin-bottom: 8px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.quick-search:hover {
+  translate: 2px 0;
+}
+.quick-search:last-of-type {
+  margin-bottom: 18px;
+}
+.section-heading,
+.category-toggle {
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.category-toggle svg {
+  transition: rotate var(--nx-med) var(--nx-spring);
+}
+.category-toggle:hover {
+  color: var(--text);
+}
+.channel-category {
+  margin-bottom: 14px;
+}
+.nav-row-wrap,
+.nav-row {
+  border-radius: 11px;
+}
+.nav-row {
+  height: 36px;
+  gap: 9px;
+  padding: 0 10px;
+}
+.nav-row svg {
+  flex: none;
+  opacity: 0.75;
+  transition:
+    opacity var(--nx-fast) ease,
+    scale var(--nx-med) var(--nx-spring);
+}
+.nav-label {
+  font-size: calc(14px * var(--text-scale, 1));
+  transition: translate var(--nx-med) var(--nx-ease);
+}
+.nav-row:hover,
+.nav-row-wrap:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.nav-row:hover .nav-label,
+.nav-row-wrap:hover .nav-label {
+  translate: 2px 0;
+}
+.nav-row:hover svg {
+  opacity: 1;
+  scale: 1.1;
+}
+.nav-row.selected,
+.nav-row-wrap.selected,
+.nav-row-wrap.selected:hover {
+  background: var(--nx-tint);
+  color: var(--text);
+}
+.nav-row-wrap.selected .nav-row {
+  background: transparent;
+}
+.nav-row.selected svg,
+.nav-row-wrap.selected svg {
+  color: var(--accent);
+  opacity: 1;
+}
+.theme-light .nav-row.selected svg,
+.theme-light .nav-row-wrap.selected svg {
+  color: var(--accent-strong);
+}
+.nav-row-wrap.selected .nav-label,
+.nav-row.selected .nav-label {
+  font-weight: 600;
+}
+/* Selection marker: static per row, or one gliding marker when the motion script runs. */
+.nav-row-wrap.selected::before,
+.nav-row.dm-row.selected::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  width: 4px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  animation: nx-marker var(--nx-med) var(--nx-spring) backwards;
+}
+.nav-row.dm-row {
+  position: relative;
+}
+.sidebar-scroll[data-nx-indicator] .nav-row-wrap.selected::before,
+.sidebar-scroll[data-nx-indicator] .nav-row.dm-row.selected::before {
+  display: none;
+}
+.nx-nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+  background: var(--nx-grad);
+  box-shadow: 0 0 12px var(--accent);
+  pointer-events: none;
+  transition:
+    translate var(--nx-slow) var(--nx-spring),
+    opacity var(--nx-med) ease;
+}
+.nav-row-wrap,
+.sidebar-scroll > .nav-row,
+.hidden-conversation-row {
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.nav-row-wrap:nth-child(2) {
+  animation-delay: 25ms;
+}
+.nav-row-wrap:nth-child(3) {
+  animation-delay: 50ms;
+}
+.nav-row-wrap:nth-child(4) {
+  animation-delay: 75ms;
+}
+.nav-row-wrap:nth-child(5) {
+  animation-delay: 100ms;
+}
+.nav-row-wrap:nth-child(6) {
+  animation-delay: 125ms;
+}
+.nav-row-wrap:nth-child(n + 7) {
+  animation-delay: 150ms;
+}
+.row-menu,
+.category-menu {
+  border-radius: 8px;
+}
+.dm-row {
+  height: 46px;
+}
+.group-avatar {
+  background: var(--nx-tint);
+  color: var(--accent);
+}
+.unread-pill {
+  min-width: 20px;
+  height: 20px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 16px;
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+.add-channel {
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.add-channel:hover {
+  translate: 2px 0;
+}
+.add-channel:hover svg {
+  rotate: 90deg;
+}
+.add-channel svg {
+  transition: rotate var(--nx-med) var(--nx-spring);
+}
+.sidebar-bottom {
+  border-top: 0;
+  padding: 8px;
+}
+.user-panel {
+  height: 54px;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.user-panel-name strong {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.user-panel-name span {
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.user-panel .icon-button {
+  width: 28px;
+  height: 28px;
+}
+.voice-status {
+  margin-bottom: 8px;
+  border-radius: 12px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.live-dot,
+.host-connection-indicator.connected {
+  animation: nx-ping 2.4s ease-out infinite;
+}
+.host-connection-indicator:not(.connected) {
+  animation: nx-blink 1.1s ease-in-out infinite;
+}
+.resize-grip {
+  transition:
+    background-color var(--nx-fast) ease,
+    opacity var(--nx-fast) ease;
+}
+.sidebar-resize-grip::after {
+  opacity: 0;
+}
+
+/* ───────────────────────── 5. Shared small parts ───────────────────────── */
+
+.avatar {
+  border-radius: 34%;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--accent, #c4f24a) 45%, #101115), #20232b);
+  color: #fff;
+  box-shadow: 0 0 0 1px #ffffff14 inset;
+  transition:
+    scale var(--nx-med) var(--nx-spring),
+    border-radius var(--nx-med) var(--nx-ease);
+}
+.avatar-small,
+.avatar-large {
+  border-radius: 34%;
+}
+.avatar img {
+  animation: nx-image-in var(--nx-slow) var(--nx-ease) backwards;
+}
+.message-avatar .avatar:hover,
+.member-row:hover .avatar,
+.user-panel .avatar:hover {
+  scale: 1.07;
+}
+.icon-button {
+  border-radius: 10px;
+}
+.icon-button:hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  scale: 1.06;
+}
+.icon-button svg {
+  transition: rotate var(--nx-med) var(--nx-spring);
+}
+.icon-button[aria-label='Settings']:hover svg {
+  rotate: 60deg;
+}
+.primary-button,
+.secondary-button,
+.danger-button {
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 650;
+}
+.primary-button {
+  background: var(--nx-grad);
+  color: var(--accent-on);
+  box-shadow: 0 10px 26px -14px var(--nx-glow);
+}
+.primary-button:hover:not(:disabled) {
+  background: var(--nx-grad);
+  translate: 0 -1px;
+  box-shadow: 0 14px 30px -12px var(--nx-glow);
+  filter: brightness(1.06);
+}
+.secondary-button {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.secondary-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  translate: 0 -1px;
+}
+.danger-button {
+  border: 1px solid color-mix(in srgb, var(--danger, #ff7285) 40%, transparent);
+  background: color-mix(in srgb, var(--danger, #ff7285) 11%, transparent);
+  color: var(--danger, #ff7285);
+}
+.danger-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger, #ff7285) 20%, transparent);
+  translate: 0 -1px;
+}
+.text-button:hover,
+.upload-link:hover,
+.settings-banner-actions button:hover {
+  text-decoration: underline;
+}
+.field > span {
+  font-family: var(--nx-font-display);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.field input,
+.field textarea,
+.field select {
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: color-mix(in srgb, var(--text, #f3f4f6) 5%, transparent);
+  border-color: var(--line, #ffffff14);
+  color: var(--text, #f3f4f6);
+}
+.field input:hover,
+.field textarea:hover,
+.field select:hover {
+  border-color: color-mix(in srgb, var(--text, #f3f4f6) 22%, transparent);
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--accent, #c4f24a);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #c4f24a) 16%, transparent);
+}
+.field select,
+.search-filters select,
+.emoji-picker-filters select {
+  appearance: none;
+  padding-right: 34px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.field select option {
+  background: var(--surface, #1b1d23);
+  color: var(--text, #f3f4f6);
+}
+.form-error {
+  animation: nx-shake 0.36s var(--nx-ease);
+}
+
+/* Checkboxes become animated switches / checks. */
+input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition:
+    background-color var(--nx-fast) ease,
+    border-color var(--nx-fast) ease,
+    scale var(--nx-med) var(--nx-spring);
+}
+input[type='checkbox']::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(14% 52%, 0 66%, 40% 100%, 100% 22%, 86% 10%, 38% 70%);
+  background: var(--accent-on, #0a0b0d);
+  scale: 0;
+  transition: scale var(--nx-med) var(--nx-spring);
+}
+input[type='checkbox']:checked {
+  border-color: var(--accent, #c4f24a);
+  background: var(--accent, #c4f24a);
+}
+input[type='checkbox']:checked::before {
+  scale: 1;
+}
+.check-row {
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  cursor: pointer;
+  flex-direction: row-reverse;
+}
+.check-row + .check-row {
+  margin-top: 8px;
+}
+.check-row:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.check-row input[type='checkbox'] {
+  width: 40px;
+  height: 23px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  place-content: center start;
+  padding: 0 3px;
+}
+.check-row input[type='checkbox']::before {
+  width: 17px;
+  height: 17px;
+  clip-path: none;
+  border-radius: 50%;
+  background: #fff;
+  scale: 1;
+  box-shadow: 0 1px 3px #0006;
+  transition: translate var(--nx-med) var(--nx-spring);
+}
+.check-row input[type='checkbox']:checked {
+  background: var(--accent);
+}
+.check-row input[type='checkbox']:checked::before {
+  translate: 17px 0;
+  background: var(--accent-on);
+}
+input[type='range'] {
+  appearance: none;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text, #f3f4f6) 16%, transparent);
+  cursor: pointer;
+}
+.field input[type='range'] {
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--text, #f3f4f6) 16%, transparent);
+  box-shadow: none;
+}
+/* 0.78: a slider in a settings row had no focus mark (`.field input` drops the outline; this drops the edge). */
+.field input[type='range']:focus-visible {
+  outline: 2px solid var(--accent, #c4f24a);
+  outline-offset: 4px;
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--panel, #101115);
+  border-radius: 50%;
+  background: var(--accent, #c4f24a);
+  box-shadow: 0 0 0 1px var(--accent, #c4f24a);
+  transition: scale var(--nx-med) var(--nx-spring);
+}
+input[type='range']::-webkit-slider-thumb:hover {
+  scale: 1.2;
+}
+
+/* ───────────────────────── 6. Conversation island ───────────────────────── */
+
+.conversation-header {
+  flex: 0 0 58px;
+  height: 58px;
+  padding: 0 14px 0 12px;
+}
+.conversation-header h1 {
+  font-size: calc(17px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.conversation-header > svg {
+  color: var(--accent);
+}
+.theme-light .conversation-header > svg {
+  color: var(--accent-strong);
+}
+.header-topic {
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+/* Replayed by the motion script whenever the open conversation changes. */
+.conversation-header[data-nx-swap] > svg,
+.conversation-header[data-nx-swap] > h1,
+.conversation-header[data-nx-swap] > .header-topic {
+  animation: nx-title-in var(--nx-slow) var(--nx-ease) backwards;
+}
+.workspace-main[data-nx-swap] > :not(.conversation-header) {
+  animation: nx-view-in var(--nx-slow) var(--nx-ease) backwards;
+}
+.secondary-sidebar[data-nx-swap] .sidebar-title strong {
+  animation: nx-title-in var(--nx-slow) var(--nx-ease) backwards;
+}
+.secondary-sidebar[data-nx-swap] .sidebar-scroll {
+  animation: nx-view-in var(--nx-slow) var(--nx-ease) backwards;
+}
+.details-scroll {
+  animation: nx-view-in var(--nx-med) var(--nx-ease) backwards;
+}
+
+.conversation-intro {
+  margin: auto 22px 14px;
+  animation: nx-rise var(--nx-slow) var(--nx-ease) backwards;
+}
+.conversation-intro h2,
+.empty-state h2,
+.voice-lobby h2,
+.notifications-intro h2 {
+  font-size: calc(26px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.intro-icon,
+.empty-orb,
+.notifications-intro-icon {
+  border-radius: 34%;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+  box-shadow: 0 16px 40px -16px var(--nx-glow);
+  animation: nx-float 5s ease-in-out infinite;
+}
+.empty-state,
+.voice-lobby {
+  animation: nx-rise var(--nx-slow) var(--nx-ease) backwards;
+}
+.date-divider {
+  padding: 16px 0 10px;
+  font-family: var(--nx-font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.date-divider::before {
+  top: 25px;
+  left: 22px;
+  right: 22px;
+  border-top-style: dashed;
+}
+.date-divider span {
+  padding: 3px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--main);
+}
+
+/* Messages: full-width rows like Discord. Text runs across the line after the avatar. */
+.message-row {
+  gap: 14px;
+  min-height: 0;
+  margin: 14px 8px 0;
+  padding: 3px 12px 3px 10px;
+  border-radius: 10px;
+  transition: background-color var(--nx-fast) ease;
+}
+.message-row.grouped {
+  margin-top: 0;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+.message-row:hover {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.message-avatar-button {
+  display: inline-grid;
+  padding: 0;
+  border: 0;
+  border-radius: 34%;
+  background: none;
+  cursor: pointer;
+}
+.message-avatar-button:active {
+  scale: 0.94;
+}
+.message-meta {
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.message-author-button {
+  font-size: calc(13.5px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.message-author-button:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+.theme-light .message-author-button:hover {
+  color: var(--accent-strong);
+}
+.message-row .markdown-body:empty {
+  display: none;
+}
+.message-row .markdown-body > :last-child {
+  margin-bottom: 0;
+}
+.message-row .markdown-body > :first-child {
+  margin-top: 0;
+}
+.markdown-body {
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+.markdown-body p {
+  margin: 0;
+}
+.markdown-body p + p {
+  margin-top: 6px;
+}
+/* Real italics: the variable UI font has no italic style, so use Segoe UI's. */
+.markdown-body em,
+.markdown-body i,
+.markdown-body blockquote em {
+  font-family: 'Segoe UI', var(--nx-font);
+  font-style: italic;
+  font-synthesis: style;
+}
+.markdown-body code {
+  border-radius: 6px;
+  padding: 1px 5px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.markdown-body pre {
+  border-radius: 12px;
+  background: #0a0b0e;
+}
+.markdown-body pre code {
+  background: transparent;
+}
+.markdown-body .hljs-keyword,
+.markdown-body .hljs-selector-tag,
+.markdown-body .hljs-literal {
+  color: #c4f24a;
+}
+.markdown-body .hljs-string,
+.markdown-body .hljs-regexp,
+.markdown-body .hljs-attr {
+  color: #6fe7c8;
+}
+.markdown-body blockquote {
+  margin: 4px 0;
+  border-left-width: 3px;
+  border-radius: 2px;
+}
+.markdown-body .message-mention {
+  border-radius: 7px;
+  padding: 1px 5px;
+}
+.theme-light .markdown-body .message-mention {
+  color: var(--accent-strong);
+}
+/* 0.81: a mention in a role colour is outlined, not tinted (a tint would take its text under 4.5:1). */
+.markdown-body .message-mention.role-colored {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.message-row.notification-target,
+.message-row.notification-target:hover {
+  border-radius: 12px;
+  box-shadow: inset 3px 0 var(--accent);
+  animation: nx-flash 1.6s ease-out 1;
+}
+/* Arrival animation, flagged by the motion script for genuinely new messages only. */
+.message-row[data-nx-new] {
+  animation: nx-msg-in 0.42s var(--nx-spring) backwards;
+  transform-origin: 40px 100%;
+}
+.pending-row[data-slow='true'] .markdown-body {
+  animation: nx-sending 1.2s ease-in-out infinite;
+}
+.hover-time {
+  margin-top: 11px;
+  opacity: 0;
+  visibility: visible;
+  transition: opacity var(--nx-fast) ease;
+}
+.message-row:hover .hover-time {
+  opacity: 1;
+}
+.message-actions {
+  top: -16px;
+  right: 18px;
+  gap: 1px;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  translate: 0 6px;
+  scale: 0.94;
+  transition:
+    opacity var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-spring),
+    scale var(--nx-med) var(--nx-spring);
+}
+/* 0.65.2: the blur only while the toolbar shows — every message had a blurred layer, even when it was hidden. */
+.message-row:hover .message-actions,
+.message-row:focus-within .message-actions {
+  translate: 0 0;
+  scale: 1;
+  backdrop-filter: blur(14px);
+}
+/* 0.65.2: the toolbar is made on the first hover, so it fades in from where it used to wait. */
+@starting-style {
+  .message-row:hover .message-actions,
+  .message-row:focus-within .message-actions {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.94;
+  }
+}
+/* 0.65.2: stands in for the toolbar until it's made — Tab still reaches each message's actions. */
+.message-actions-stub {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.message-actions .icon-button {
+  width: 30px;
+  height: 28px;
+  border-radius: 9px;
+}
+.thread-link {
+  margin: 5px 0 1px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: var(--nx-tint);
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+/* With no replies the hover toolbar's thread button is the visible control; this one
+   stays reachable underneath it instead of adding a line below every message. */
+.thread-link-empty {
+  position: absolute;
+  top: -10px;
+  right: 26px;
+  margin: 0;
+  opacity: 0;
+  animation: none;
+}
+.message-actions {
+  z-index: 1;
+}
+.theme-light .thread-link {
+  color: var(--accent-strong);
+}
+.thread-link:hover {
+  background: var(--nx-tint-strong);
+  text-decoration: none;
+}
+.reactions {
+  flex-wrap: wrap;
+  margin: 5px 0 2px;
+}
+.reactions button {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+.reactions button:hover {
+  translate: 0 -2px;
+  scale: 1.06;
+}
+.reactions button.mine {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: var(--nx-tint);
+}
+.reply-reference {
+  margin-bottom: 5px;
+  padding-left: 2px;
+}
+.image-attachment img,
+.media-attachment video,
+.sticker-attachment img {
+  border-radius: 14px;
+  animation: nx-image-in var(--nx-slow) var(--nx-ease) backwards;
+}
+.image-attachment img {
+  transition:
+    scale var(--nx-med) var(--nx-ease),
+    box-shadow var(--nx-med) ease;
+}
+.image-attachment:hover img {
+  scale: 1.015;
+  box-shadow: 0 16px 40px -18px #000c;
+}
+/* 0.62.1 (report 11): the pencil on a picture in the chat, top right while hovering. */
+.image-attachment-wrap {
+  position: relative;
+  width: fit-content;
+  /* 0.63.2 (report 2): the picture's own limit (style.css), or a wide picture's box ran ~125 px past it, pencil too. */
+  max-width: min(330px, 100%);
+}
+.image-attachment-wrap .image-edit-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  background: #000a;
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--nx-fast, 120ms) ease;
+}
+.image-attachment-wrap:hover .image-edit-button,
+.image-attachment-wrap .image-edit-button:focus-visible {
+  opacity: 1;
+}
+.file-attachment,
+.media-attachment {
+  border-radius: 14px;
+  background: var(--nx-bubble);
+}
+.file-attachment:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  translate: 0 -1px;
+}
+.message-spoiler,
+.inline-spoiler button,
+.inline-spoiler-content {
+  border-radius: 8px;
+}
+.history-load-newer {
+  border-radius: 999px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+
+/* Composer: a floating dock. */
+.composer-shell {
+  margin: 4px 14px 12px;
+}
+.composer-box {
+  gap: 4px;
+  padding: 7px 7px 7px 9px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  transition:
+    border-color var(--nx-med) ease,
+    box-shadow var(--nx-med) var(--nx-ease),
+    background-color var(--nx-med) ease;
+}
+.composer-box:focus-within {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
+    0 18px 40px -26px var(--nx-glow);
+}
+.composer-box textarea {
+  padding: 6px 4px;
+  font-size: calc(14.5px * var(--text-scale, 1));
+  box-shadow: none;
+}
+.composer-box .icon-button {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+.send-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--nx-grad);
+  box-shadow: 0 8px 20px -10px var(--nx-glow);
+}
+.send-button:hover:not(:disabled) {
+  background: var(--nx-grad);
+  scale: 1.08;
+  rotate: -8deg;
+}
+.send-button:not(:disabled):active {
+  scale: 0.9;
+  rotate: 12deg;
+}
+.send-button {
+  transition:
+    scale var(--nx-med) var(--nx-spring),
+    rotate var(--nx-med) var(--nx-spring),
+    opacity var(--nx-fast) ease;
+}
+.composer-context,
+.staged-files {
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.composer-context {
+  border-radius: 16px 16px 0 0;
+  padding: 8px 12px;
+}
+.composer-shell:has(.composer-context, .staged-files) .composer-box {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+/* 0.81: the reply bar's "@ On / Off"; the cancel button after it keeps to the right edge. */
+.composer-context .reply-ping-toggle {
+  font-weight: 650;
+}
+.composer-context .reply-ping-toggle[aria-pressed='true'] {
+  color: var(--accent);
+}
+.composer-context .reply-ping-toggle + button {
+  margin-left: 0;
+}
+.staged-files span {
+  border-radius: 9px;
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+.composer-toolbar {
+  gap: 3px;
+  padding: 6px 6px 0;
+}
+.composer-toolbar button {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 8px;
+}
+.composer-toolbar button:hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.composer-toolbar .command-trigger {
+  border-radius: 8px;
+}
+.mention-menu,
+.emoji-suggestion-menu,
+.command-menu,
+.emoji-popover {
+  margin-bottom: 8px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(20px);
+  transform-origin: 20px 100%;
+  animation: nx-pop-up var(--nx-med) var(--nx-spring) backwards;
+}
+.mention-menu button,
+.emoji-suggestion-menu button,
+.command-menu button {
+  border-radius: 10px;
+}
+.emoji-catalog-grid button {
+  border-radius: 9px;
+  transition: scale var(--nx-med) var(--nx-spring);
+}
+.emoji-catalog-grid button:hover {
+  scale: 1.22;
+  outline: 0;
+}
+.emoji-catalog-picker input,
+.emoji-picker-filters select {
+  border-radius: 10px;
+}
+
+/* Threads */
+.thread-panel {
+  animation: nx-slide-left var(--nx-slow) var(--nx-ease) backwards;
+}
+.thread-header > strong {
+  font-family: var(--nx-font-display);
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+/* ───────────────────────── 7. Details island ───────────────────────── */
+
+.details-tabs {
+  gap: 4px;
+  min-height: 0;
+  padding: 8px;
+}
+.details-tabs button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 4px;
+}
+.details-tabs button:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.details-tabs button.active {
+  background: var(--nx-tint);
+  color: var(--text);
+}
+.details-tabs button.active svg {
+  color: var(--accent);
+}
+.theme-light .details-tabs button.active svg {
+  color: var(--accent-strong);
+}
+.details-scroll {
+  padding: 0 8px;
+}
+.member-row {
+  border-radius: 12px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+  transition:
+    background-color var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-ease);
+}
+.member-row:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  translate: 2px 0;
+}
+.member-row strong {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.member-role-list .role-label {
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: var(--nx-tint);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+.theme-light .member-role-list .role-label {
+  color: var(--accent-strong);
+}
+.activity-card {
+  border-radius: 13px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.activity-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.details-load-more,
+.details-error button {
+  border-radius: 10px;
+}
+
+/* ───────────────────────── 8. Notifications view ───────────────────────── */
+
+.notifications-view {
+  animation: nx-view-in var(--nx-slow) var(--nx-ease) backwards;
+}
+.notifications-filters button {
+  border-radius: 999px;
+}
+.notifications-filters button.active {
+  background: var(--nx-grad);
+}
+.notification-card {
+  border-radius: 16px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.notification-card:hover,
+.notification-card:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  translate: 0 -2px;
+  box-shadow: 0 14px 34px -22px var(--nx-glow);
+}
+.notification-card.unread .notification-card-dot {
+  animation: nx-ping 2.2s ease-out infinite;
+}
+.notification-focus {
+  border-radius: 14px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+
+/* ───────────────────────── 9. Calls ───────────────────────── */
+.video-tile {
+  border-radius: 16px;
+  animation: nx-pop var(--nx-slow) var(--nx-spring) backwards;
+  transition: box-shadow var(--nx-med) ease;
+}
+.video-tile:hover {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.call-controls button {
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.call-controls button:hover {
+  translate: 0 -2px;
+}
+.call-controls button.active {
+  background: var(--nx-tint-strong);
+}
+.call-controls button.leave-call {
+  background: #e0425c;
+}
+.incoming-call {
+  margin: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 16px;
+  animation:
+    nx-drop var(--nx-slow) var(--nx-spring) backwards,
+    nx-ring 1.6s ease-out infinite;
+}
+.incoming-call > button {
+  border-radius: 10px;
+}
+.voice-lobby svg {
+  animation: nx-float 5s ease-in-out infinite;
+}
+.recording-active {
+  animation: nx-blink 1.4s ease-in-out infinite;
+}
+
+/* ───────────────────────── 10. Dialogs, menus, toasts ───────────────────────── */
+
+.modal-overlay,
+.details-drawer-overlay {
+  background: color-mix(in srgb, var(--bg, #07080a) 62%, transparent);
+  backdrop-filter: blur(10px) saturate(1.1);
+  animation: nx-fade-in var(--nx-med) ease backwards;
+}
+/* A dialog on its way out never blocks clicks, even if its exit animation is cut short. */
+.modal-overlay[data-state='closed'],
+.modal-content[data-state='closed'],
+.lightbox-overlay[data-state='closed'],
+.lightbox[data-state='closed'] {
+  pointer-events: none;
+}
+.reduce-motion .modal-overlay[data-state='closed'],
+.reduce-motion .modal-content[data-state='closed'] {
+  display: none !important;
+}
+.modal-overlay[data-state='closed'],
+.details-drawer-overlay[data-state='closed'] {
+  animation: nx-fade-out 0.16s ease forwards;
+}
+.modal-content {
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(30px);
+  box-shadow:
+    0 40px 100px -30px #000d,
+    0 0 0 1px #ffffff08 inset;
+  animation: nx-modal-in 0.38s var(--nx-spring) backwards;
+}
+.modal-content[data-state='closed'] {
+  animation: nx-modal-out 0.16s var(--nx-ease-in) forwards;
+}
+.modal-head {
+  height: 64px;
+  padding: 0 16px 0 24px;
+}
+.modal-head h2 {
+  font-size: calc(20px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.modal-head .icon-button:hover svg {
+  rotate: 90deg;
+}
+.modal-form,
+.search-modal,
+.settings-body,
+.saved-media-dialog,
+.access-dialog {
+  padding: 22px 24px 24px;
+}
+.modal-form form > *,
+.access-dialog > *,
+.saved-media-dialog > * {
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.modal-form form > :nth-child(2),
+.access-dialog > :nth-child(2),
+.saved-media-dialog > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.modal-form form > :nth-child(3),
+.access-dialog > :nth-child(3),
+.saved-media-dialog > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.modal-form form > :nth-child(n + 4),
+.access-dialog > :nth-child(n + 4),
+.saved-media-dialog > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+.details-drawer {
+  border-radius: 22px 0 0 22px;
+  animation: nx-slide-left var(--nx-slow) var(--nx-ease) backwards;
+}
+.toast {
+  bottom: 28px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border-color: var(--line, #ffffff20);
+  background: color-mix(in srgb, var(--surface, #1b1d23) 92%, transparent);
+  color: var(--text, #fff);
+  backdrop-filter: blur(20px);
+  font-size: calc(13px * var(--text-scale, 1));
+  animation: nx-toast-in 0.42s var(--nx-spring) backwards;
+}
+.segmented {
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text, #f3f4f6) 6%, transparent);
+}
+.segmented button {
+  border-radius: 9px;
+  color: var(--muted);
+}
+.segmented button.active {
+  background: var(--nx-tint-strong);
+  color: var(--text);
+}
+.search-field {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--text, #f3f4f6) 5%, transparent);
+}
+.search-field:focus-within {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.search-field input {
+  color: var(--text);
+}
+.search-filters select,
+.search-filters input {
+  border-radius: 9px;
+  background-color: color-mix(in srgb, var(--text, #f3f4f6) 5%, transparent);
+}
+.search-results button {
+  border-radius: 11px;
+  color: var(--text);
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.search-results button:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  translate: 2px 0;
+}
+.search-back,
+.search-message-file {
+  color: var(--accent);
+}
+.role-tabs button {
+  border-radius: 999px;
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.role-tabs button.active {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: var(--nx-tint);
+}
+.role-editor {
+  border-top-color: var(--line);
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+/* 0.81: a role's name colour — a swatch per colour, and "None". */
+.role-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+}
+.role-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.role-swatch.none {
+  width: auto;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--text);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.role-swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--text);
+}
+.invite-row,
+.server-ban-row,
+.audit-entry,
+.saved-media-card,
+.person-choice {
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.invite-row {
+  border-radius: 13px;
+}
+.invite-row > button,
+.server-ban-row button {
+  border-radius: 9px;
+}
+.person-choice {
+  border-radius: 11px;
+}
+.person-choice:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.saved-media-card {
+  border-radius: 14px;
+  transition:
+    translate var(--nx-med) var(--nx-ease),
+    border-color var(--nx-fast) ease;
+}
+.saved-media-card:hover {
+  translate: 0 -3px;
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+/* 0.78: "No banner yet" in the theme's text colour (the old lavender was 1.1:1 in the light theme), on a glow soft
+   enough for 4.5:1 with any accent. */
+.settings-banner {
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%),
+    radial-gradient(
+      120% 140% at 100% 100%,
+      color-mix(in srgb, var(--nx-accent2) 35%, transparent),
+      transparent 60%
+    ),
+    var(--surface);
+  color: var(--text);
+}
+.settings-banner img {
+  animation: nx-banner-in 0.7s var(--nx-ease) backwards;
+}
+
+/* ───────────────────────── 11. Settings: full workspace with section nav ───────────────────────── */
+
+.user-settings-dialog {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(1060px, 100vw - 48px);
+  height: min(90vh, 880px);
+  max-height: none;
+}
+.user-settings-dialog .modal-head {
+  grid-column: 1 / -1;
+}
+.user-settings-dialog .settings-body {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 28px clamp(22px, 4.5vw, 56px) 34px;
+  position: relative;
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+.user-settings-dialog .settings-body > * {
+  max-width: 700px;
+}
+.settings-nav {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 18px 12px;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 2.5%, transparent);
+  overflow-y: auto;
+  position: relative;
+}
+.settings-nav small {
+  padding: 10px 12px 6px;
+  color: var(--muted);
+  font-family: var(--nx-font-display);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.settings-nav button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(13.5px * var(--text-scale, 1));
+  text-align: left;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.settings-nav button:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  translate: 2px 0;
+}
+.settings-nav button[aria-current='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
+.settings-nav button svg {
+  flex: none;
+  opacity: 0.7;
+  transition:
+    scale var(--nx-med) var(--nx-spring),
+    opacity var(--nx-fast) ease,
+    color var(--nx-fast) ease;
+}
+.settings-nav button[aria-current='true'] svg {
+  color: var(--accent);
+  opacity: 1;
+  scale: 1.12;
+}
+.theme-light .settings-nav button[aria-current='true'] svg {
+  color: var(--accent-strong);
+}
+/* Shared layout element: motion glides it between the active entries. */
+.settings-nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 11px;
+  background: var(--nx-tint);
+  pointer-events: none;
+}
+.settings-body h3 {
+  margin: 38px 0 6px;
+  padding-top: 26px;
+  border-top-color: var(--line);
+  font-size: calc(19px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.settings-body section > h3:first-child {
+  margin-top: 38px;
+}
+.settings-body section h3 ~ h3 {
+  margin-top: 26px;
+  padding-top: 20px;
+  font-size: calc(15px * var(--text-scale, 1));
+}
+.settings-help {
+  margin: 6px 0 14px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.settings-banner {
+  height: 150px;
+  transition: scale var(--nx-med) var(--nx-ease);
+}
+.settings-banner-actions {
+  margin: 10px 2px 22px;
+}
+.settings-profile {
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.settings-profile .avatar-large {
+  width: 68px;
+  height: 68px;
+}
+.settings-profile strong {
+  font-size: calc(17px * var(--text-scale, 1));
+}
+.settings-grid,
+.media-device-grid {
+  gap: 0 14px;
+}
+.media-test-actions {
+  margin: 14px 0;
+}
+.microphone-meter meter {
+  height: 10px;
+  border-radius: 999px;
+}
+.camera-test-preview {
+  border-radius: 16px;
+  animation: nx-pop var(--nx-slow) var(--nx-spring) backwards;
+}
+.user-settings-dialog .settings-body {
+  padding-bottom: 0;
+}
+.settings-actions {
+  position: sticky;
+  bottom: 14px;
+  z-index: 3;
+  margin: 30px 0 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 -10px 30px -18px #000a;
+}
+/* Fades the content scrolling underneath the floating action bar. */
+.settings-actions::before {
+  content: '';
+  position: absolute;
+  inset: -26px -12px -15px;
+  z-index: -1;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(transparent, var(--panel) 55%);
+  pointer-events: none;
+}
+.settings-actions::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  pointer-events: none;
+}
+/* Sections light up briefly when you jump to them from the nav. */
+.settings-body [data-jump] {
+  animation: nx-jump 1s var(--nx-ease) 1;
+}
+@media (width <= 820px) {
+  .user-settings-dialog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-nav {
+    display: none;
+  }
+  .user-settings-dialog .settings-body {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ───────────────────────── 12. Sign-in and loading ───────────────────────── */
+
+.loading-screen {
+  background: #07080a;
+  color: #f3f4f6;
+}
+.loading-screen p {
+  color: #8d919c;
+  animation: nx-fade-in 0.6s ease 0.2s backwards;
+}
+.auth-screen {
+  background:
+    radial-gradient(
+      46vw 40vh at 14% 8%,
+      color-mix(in srgb, var(--accent, #c4f24a) 26%, transparent) 0,
+      transparent 70%
+    ),
+    radial-gradient(42vw 46vh at 92% 96%, #3ee6a426 0, transparent 70%), #07080a;
+  isolation: isolate;
+  overflow: hidden auto;
+}
+.auth-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(60% 60% at 50% 50%, #000 0, transparent 100%);
+  animation: nx-grid 18s linear infinite;
+}
+.auth-card {
+  padding: 34px;
+  border-radius: 26px;
+  border-color: #ffffff14;
+  background: #101115cc;
+  backdrop-filter: blur(30px) saturate(1.3);
+  box-shadow:
+    0 50px 120px -40px #000,
+    0 0 0 1px #ffffff06 inset;
+  animation: nx-modal-in 0.6s var(--nx-spring) backwards;
+}
+.auth-card > *,
+.auth-card form > * {
+  animation: nx-rise 0.5s var(--nx-ease) backwards;
+}
+.auth-card > :nth-child(1) {
+  animation: nx-pop 0.6s var(--nx-spring) 0.1s backwards;
+}
+.auth-card > :nth-child(2) {
+  animation-delay: 0.14s;
+}
+.auth-card > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+.auth-card > :nth-child(4) {
+  animation-delay: 0.22s;
+}
+.auth-card > :nth-child(n + 5) {
+  animation-delay: 0.26s;
+}
+.auth-card form > :nth-child(1) {
+  animation-delay: 0.28s;
+}
+.auth-card form > :nth-child(2) {
+  animation-delay: 0.33s;
+}
+.auth-card form > :nth-child(3) {
+  animation-delay: 0.38s;
+}
+.auth-card form > :nth-child(n + 4) {
+  animation-delay: 0.43s;
+}
+.auth-card h1 {
+  font-size: calc(30px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.eyebrow {
+  color: var(--accent, #c4f24a);
+  letter-spacing: 0.2em;
+}
+.auth-card .primary-button {
+  background: linear-gradient(
+    135deg,
+    var(--accent, #c4f24a),
+    oklch(from var(--accent, #c4f24a) l c calc(h + 52))
+  );
+  padding: 13px 16px;
+}
+
+/* ───────────────────────── 13. Keyframes ───────────────────────── */
+
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes nx-rise {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+@keyframes nx-drop {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+@keyframes nx-pop {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+@keyframes nx-pop-out {
+  to {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes nx-pop-up {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 10px;
+  }
+}
+@keyframes nx-modal-in {
+  from {
+    opacity: 0;
+    scale: 0.93;
+    translate: 0 18px;
+    filter: blur(6px);
+  }
+}
+@keyframes nx-modal-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 10px;
+  }
+}
+@keyframes nx-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.92;
+  }
+}
+@keyframes nx-island-left {
+  from {
+    opacity: 0;
+    translate: -18px 0;
+  }
+}
+@keyframes nx-island-right {
+  from {
+    opacity: 0;
+    translate: 18px 0;
+  }
+}
+@keyframes nx-island-up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.985;
+  }
+}
+@keyframes nx-slide-left {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+@keyframes nx-view-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes nx-title-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    filter: blur(3px);
+  }
+}
+@keyframes nx-underline {
+  from {
+    scale: 0 1;
+    opacity: 0;
+  }
+}
+@keyframes nx-marker {
+  from {
+    scale: 1 0;
+    opacity: 0;
+  }
+}
+@keyframes nx-msg-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.96;
+  }
+}
+@keyframes nx-sending {
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes nx-flash {
+  0%,
+  30% {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+@keyframes nx-jump {
+  0%,
+  35% {
+    color: var(--accent);
+    translate: 6px 0;
+  }
+}
+@keyframes nx-image-in {
+  from {
+    opacity: 0;
+    scale: 1.04;
+    filter: blur(8px);
+  }
+}
+@keyframes nx-banner-in {
+  from {
+    opacity: 0;
+    scale: 1.12;
+    filter: blur(14px) saturate(1.6);
+  }
+}
+@keyframes nx-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, var(--nx-glow, #c4f24a73));
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes nx-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--nx-glow);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+@keyframes nx-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes nx-float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes nx-breathe {
+  50% {
+    scale: 1.08;
+    filter: brightness(1.15);
+  }
+}
+@keyframes nx-shake {
+  20% {
+    translate: -5px 0;
+  }
+  40% {
+    translate: 5px 0;
+  }
+  60% {
+    translate: -3px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+@keyframes nx-grid {
+  to {
+    background-position:
+      44px 44px,
+      44px 44px;
+  }
+}
+
+/* ───────────────────────── 14. Server settings dialog ───────────────────────── */
+
+.modal-content > .server-bans,
+.modal-content > .server-audit {
+  margin: 0;
+  padding: 20px 24px 22px;
+}
+.modal-content > section > h3 {
+  margin: 0 0 6px;
+  font-size: calc(17px * var(--text-scale, 1));
+}
+.audit-entry {
+  padding: 12px 10px;
+  border-radius: 10px;
+}
+.audit-entry:hover {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.audit-entry summary {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+
+/* ───────────────────────── 15. Title bar ───────────────────────── */
+
+.title-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 34px;
+  margin: 0 calc(var(--nx-gap) * -1);
+  padding: 0 8px 0 10px;
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  user-select: none;
+  -webkit-app-region: drag;
+}
+.title-bar.desktop {
+  padding-right: 0;
+}
+.title-bar button {
+  -webkit-app-region: no-drag;
+}
+.title-bar-nav {
+  display: flex;
+  gap: 2px;
+}
+.title-bar-nav button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+}
+.title-bar-nav button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+}
+.title-bar-nav button:disabled {
+  opacity: 0.3;
+}
+.title-bar-location {
+  overflow: hidden;
+  max-width: 50vw;
+  color: var(--text);
+  font-family: var(--nx-font-display);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: nx-title-in var(--nx-med) var(--nx-ease) backwards;
+}
+.window-controls {
+  display: flex;
+  justify-self: end;
+  height: 34px;
+}
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.window-controls button:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+.window-controls .window-close:hover {
+  background: #e81123;
+  color: #fff;
+}
+.window-controls button:active {
+  scale: 1;
+}
+
+/* ───────────────────────── 16. Presence and controls ───────────────────────── */
+
+.avatar-with-presence {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.presence-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--sidebar);
+  border-radius: 50%;
+  background: #6b7080;
+  transition: background-color var(--nx-med) ease;
+}
+.avatar-with-presence:has(.avatar-small) .presence-dot {
+  width: 12px;
+  height: 12px;
+  right: -3px;
+  bottom: -3px;
+}
+.details-sidebar .presence-dot {
+  border-color: var(--panel);
+}
+.presence-online .presence-dot {
+  background: #3ee6a4;
+}
+.presence-idle .presence-dot {
+  background: #ffb650;
+}
+.presence-dnd .presence-dot {
+  background: #ff5c70;
+}
+.presence-offline .presence-dot {
+  background: #6b7080;
+  box-shadow: inset 0 0 0 2.5px var(--sidebar);
+}
+.user-panel-avatar {
+  display: inline-grid;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 34%;
+  background: none;
+  cursor: pointer;
+}
+.user-panel-avatar:hover .avatar {
+  scale: 1.07;
+}
+/* Connection health only shows when something is wrong. */
+.host-connection-indicator.connected {
+  display: none;
+}
+.icon-button.control-off {
+  color: var(--danger);
+}
+.icon-button.control-off:hover {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+.icon-button.danger {
+  color: var(--danger);
+}
+.member-row {
+  cursor: pointer;
+}
+.row-state-icon {
+  flex: none;
+  color: var(--muted);
+}
+.row-state-icon.blocked {
+  color: var(--danger);
+}
+
+/* ───────────────────────── 17. Context menu ───────────────────────── */
+
+.context-menu {
+  position: fixed;
+  z-index: 60;
+  /* 0.67.3 (report 7): an open dialog switches the page's pointer events off; without this, a click on a menu
+     over Settings went through it to whatever was underneath. */
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  max-width: 300px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--text);
+  backdrop-filter: blur(22px);
+  box-shadow:
+    0 24px 60px -20px #000c,
+    0 0 0 1px #ffffff06 inset;
+  animation: nx-pop 0.22s var(--nx-spring) backwards;
+}
+.context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: calc(13.5px * var(--text-scale, 1));
+  text-align: left;
+  transition:
+    background-color var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-ease);
+}
+.context-menu button:hover:not(:disabled),
+.context-menu button:focus-visible {
+  background: var(--nx-tint-strong);
+  translate: 2px 0;
+}
+.context-menu button.danger {
+  color: var(--danger);
+}
+.context-menu button.danger:hover:not(:disabled),
+.context-menu button.danger:focus-visible {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+.context-menu button:disabled {
+  opacity: 0.4;
+}
+.context-menu button:active:not(:disabled) {
+  scale: 0.98;
+}
+.context-menu-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  opacity: 0.85;
+}
+.context-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.context-menu kbd {
+  color: var(--muted);
+  font-family: var(--nx-font);
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+/* Radix copies the content z-index to its positioning wrapper, which must sit above dialogs. */
+.context-menu.in-dialog {
+  position: relative;
+  z-index: 60;
+}
+.context-menu [data-highlighted] {
+  outline: 0;
+  background: var(--nx-tint-strong);
+}
+/* 0.78: menu rows show the focus ring inside the menu (its edge would clip it). */
+.context-menu :focus-visible,
+.context-menu [data-highlighted]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.context-menu-separator {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--line);
+}
+/* The message menu (idea C): the everyday actions as big labelled buttons on top. */
+.context-menu:has(> .context-menu-tiles) {
+  min-width: 256px;
+}
+.context-menu-tiles {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 6px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.context-menu .context-menu-tiles button {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 9px 2px 7px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 600;
+  text-align: center;
+}
+.context-menu .context-menu-tiles button:hover:not(:disabled),
+.context-menu .context-menu-tiles button:focus-visible {
+  translate: none;
+  background: var(--nx-tint-strong);
+}
+/* React swaps the row for quick emoji, with Back first and "every emoji" (+) last. */
+.context-menu .context-menu-tiles.emoji {
+  gap: 2px;
+}
+.context-menu .context-menu-tiles.emoji button {
+  min-height: 42px;
+  padding: 0;
+  background: none;
+  font-size: calc(19px * var(--text-scale, 1));
+}
+.context-menu .context-menu-tiles.emoji button:not([data-emoji]) {
+  flex: 0 0 26px;
+  color: var(--muted);
+}
+.context-menu .context-menu-tiles.emoji button[data-emoji]:hover {
+  scale: 1.12;
+}
+/* A named group (Save for later ›, Share ›) and the small menu it opens beside this one. */
+.context-menu-chevron {
+  flex: none;
+  color: var(--muted);
+}
+.context-menu button.open {
+  background: var(--nx-tint-strong);
+}
+/* 0.72.1 (the chat menu, design D): who it's about on top, switches, and toggles as small buttons side by side. */
+.context-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px 8px 8px;
+}
+.context-menu-header-avatar .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: calc(14px * var(--text-scale, 1));
+}
+.context-menu-header-names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.context-menu-header-names > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.context-menu-header-names strong {
+  font-size: calc(15px * var(--text-scale, 1));
+}
+.context-menu-header-names span {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.context-menu .context-menu-header button,
+.context-menu .context-menu-toggles button {
+  justify-content: center;
+  translate: none;
+}
+.context-menu .context-menu-header button {
+  flex: none;
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  color: var(--muted);
+}
+.context-menu.context-menu-group {
+  max-width: 340px;
+}
+.context-menu-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+.context-menu .context-menu-toggles button {
+  flex: 1 0 auto;
+  gap: 6px;
+  width: auto;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  white-space: nowrap;
+}
+.context-menu .context-menu-toggles button[aria-checked='true'] {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.context-menu-switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  margin-left: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  transition: background-color var(--nx-fast) ease;
+}
+.context-menu-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transition: translate var(--nx-med) var(--nx-ease);
+}
+.context-menu-check.switch[aria-checked='true'] .context-menu-icon {
+  color: inherit;
+}
+.context-menu-check.switch[aria-checked='true'] .context-menu-switch {
+  background: var(--accent);
+}
+.context-menu-check.switch[aria-checked='true'] .context-menu-switch::after {
+  translate: 12px 0;
+}
+
+/* ───────────────────────── 18. In-app dialogs ───────────────────────── */
+
+.confirm-dialog {
+  width: min(440px, 100vw - 32px);
+}
+.confirm-dialog .modal-copy {
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.55;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+.danger-button.solid {
+  border-color: transparent;
+  background: var(--danger);
+  color: var(--danger-on);
+}
+.danger-button.solid:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, #fff);
+}
+.link-dialog-url {
+  display: block;
+  margin: 14px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  overflow-wrap: anywhere;
+  font-family: 'Cascadia Code', Consolas, ui-monospace, monospace;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.link-dialog .check-row {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+/* ───────────────────────── 19. Image viewer ───────────────────────── */
+
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #000000d0;
+  backdrop-filter: blur(8px);
+  animation: nx-fade-in var(--nx-med) ease backwards;
+}
+.lightbox-overlay[data-state='closed'] {
+  animation: nx-fade-out 0.16s ease forwards;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  display: grid;
+  place-items: center;
+  padding: 56px 40px 76px;
+  outline: 0;
+  cursor: zoom-out;
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: calc(100vh - 140px);
+  border-radius: 12px;
+  box-shadow: 0 30px 90px -20px #000;
+  cursor: default;
+  object-fit: contain;
+  animation: nx-zoom-in 0.4s var(--nx-spring) backwards;
+}
+.lightbox[data-state='closed'] img {
+  animation: nx-pop-out 0.14s var(--nx-ease-in) forwards;
+}
+.lightbox-bar {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: #e9eaf0;
+  font-size: calc(13px * var(--text-scale, 1));
+  cursor: default;
+}
+.lightbox-bar span {
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lightbox-bar .icon-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffffff18;
+  color: #fff;
+}
+.image-attachment {
+  cursor: zoom-in;
+}
+
+/* ───────────────────────── 20. Profile card ───────────────────────── */
+
+.profile-card {
+  width: min(380px, 100vw - 32px);
+  overflow: visible;
+  padding: 0;
+}
+.profile-card-banner {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 60%, transparent), transparent 60%),
+    radial-gradient(
+      120% 140% at 100% 100%,
+      color-mix(in srgb, var(--nx-accent2) 50%, transparent),
+      transparent 60%
+    ),
+    var(--surface);
+}
+.profile-card-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: nx-banner-in 0.7s var(--nx-ease) backwards;
+}
+.profile-card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #0007;
+  color: #fff;
+}
+.profile-card-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 56px;
+  padding: 0 20px;
+}
+.profile-card-avatar {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  margin-top: -46px;
+  padding: 0;
+  border: 6px solid var(--panel);
+  border-radius: 34%;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 62%, #101115), #20232b);
+  color: #fff;
+  font-size: calc(28px * var(--text-scale, 1));
+  font-weight: 700;
+  cursor: zoom-in;
+  animation: nx-pop var(--nx-slow) var(--nx-spring) 0.06s backwards;
+}
+.profile-card-avatar:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.profile-card-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 28%;
+  object-fit: cover;
+}
+.profile-card-avatar span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.profile-card-avatar .presence-dot {
+  right: -4px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-width: 5px;
+  border-color: var(--panel);
+}
+/* Activity: a thought bubble rising from the avatar and gently bobbing. */
+.activity-bubble {
+  position: relative;
+  max-width: 220px;
+  margin-bottom: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 12px 30px -14px #000a;
+  animation:
+    nx-bubble-in 0.5s var(--nx-spring) 0.2s backwards,
+    nx-bob 3.6s ease-in-out 0.7s infinite;
+}
+.activity-bubble::before,
+.activity-bubble::after {
+  content: '';
+  position: absolute;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.activity-bubble::before {
+  bottom: -9px;
+  left: 6px;
+  width: 12px;
+  height: 12px;
+}
+.activity-bubble::after {
+  bottom: -17px;
+  left: -2px;
+  width: 7px;
+  height: 7px;
+}
+.activity-bubble span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.profile-card-body {
+  margin: 8px 12px 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  animation: nx-rise var(--nx-med) var(--nx-ease) 0.1s backwards;
+}
+.profile-card-body h2 {
+  margin: 0;
+  font-size: calc(22px * var(--text-scale, 1));
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.profile-card-handle {
+  margin: 2px 0 10px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.profile-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.profile-card-status .presence-dot {
+  position: static;
+  width: 10px;
+  height: 10px;
+  border: 0;
+}
+.profile-card-body section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.profile-card-body h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.profile-card-body section p {
+  margin: 0;
+  font-size: calc(13.5px * var(--text-scale, 1));
+  line-height: 1.5;
+}
+.profile-card-bio {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+.profile-card-actions .primary-button {
+  flex: 1;
+}
+.secondary-button.icon-only {
+  padding: 0 12px;
+}
+
+/* ───────────────────────── 21. Spoilers ───────────────────────── */
+
+.inline-spoiler,
+.message-spoiler {
+  position: relative;
+  border-radius: 6px;
+  transition: background-color var(--nx-med) ease;
+}
+.inline-spoiler {
+  display: inline;
+  padding: 0 3px;
+}
+.message-spoiler {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 8px;
+}
+.inline-spoiler[data-state='hidden'],
+.message-spoiler[data-state='hidden'] {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  cursor: pointer;
+}
+.inline-spoiler-content,
+.message-spoiler-content {
+  padding: 0;
+  background: none;
+  transition:
+    filter 0.45s var(--nx-ease),
+    opacity 0.45s var(--nx-ease);
+}
+.inline-spoiler-content[hidden] {
+  display: inline;
+}
+[data-state='hidden'] > .inline-spoiler-content,
+[data-state='hidden'] > .message-spoiler-content {
+  filter: blur(6px);
+  opacity: 0.85;
+  user-select: none;
+}
+.inline-spoiler > .spoiler-toggle,
+.message-spoiler > .spoiler-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+}
+.message-spoiler[data-state='hidden'] .spoiler-toggle {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.message-spoiler[data-state='hidden'] .spoiler-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 118px;
+  height: 26px;
+  margin: -13px 0 0 -59px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  z-index: -1;
+}
+/* Revealed: the toggle stays reachable by keyboard but no longer covers links. */
+[data-state='revealed'] > .spoiler-toggle {
+  inset: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-state='revealed'] > .spoiler-toggle:focus-visible {
+  inset: -22px auto auto 0;
+  width: auto;
+  height: auto;
+  padding: 2px 8px;
+  clip-path: none;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+[data-state='revealed'] > .inline-spoiler-content,
+[data-state='revealed'] > .message-spoiler-content {
+  animation: nx-unblur 0.5s var(--nx-ease);
+}
+
+/* ───────────────────────── 22. Chat helpers ───────────────────────── */
+
+.message-main {
+  position: relative;
+}
+.jump-to-present {
+  position: absolute;
+  right: 24px;
+  bottom: 118px;
+  left: 24px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px -20px #000c;
+}
+.jump-to-present span {
+  flex: 1;
+}
+.jump-to-present button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+  font-weight: 650;
+}
+.char-counter {
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.char-counter.over {
+  color: var(--danger);
+  animation: nx-shake 0.36s var(--nx-ease);
+}
+.message-actions.quick {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* Fixed high-contrast marker so matches stay readable with any accent or theme. */
+::highlight(search-hit) {
+  background-color: #ffd24a;
+  color: #121212;
+}
+.app-shell :focus-visible {
+  outline-color: var(--accent);
+}
+/* 0.78: a member's menu button sits beside its row's button (not inside it), where it was: over the row's
+   right end, with the row's text kept clear of it. */
+.member-row-wrap {
+  position: relative;
+}
+.member-row-wrap > .member-row {
+  padding-right: 42px;
+}
+.member-row-wrap > .member-menu {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  translate: 0 -50%;
+}
+/* The message list scrolls with the arrow keys once it has focus; its scroller sets `outline: none` itself. */
+.message-list:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: -2px;
+}
+/* 0.78: placeholders in the theme's grey (tested at 4.5:1 on every surface), not the browser's own. */
+.app-shell ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+@keyframes nx-zoom-in {
+  from {
+    opacity: 0;
+    scale: 0.88;
+  }
+}
+@keyframes nx-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: -14px 14px;
+  }
+}
+@keyframes nx-bob {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes nx-unblur {
+  from {
+    filter: blur(6px);
+    opacity: 0.6;
+  }
+}
+
+/* Window chrome on sign-in and loading screens; the workspace draws its own title bar. */
+.title-bar.floating {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 100;
+  margin: 0;
+  padding-left: 12px;
+}
+/* Keeps its grid cell so the window buttons stay on the right. */
+.title-bar.floating .title-bar-nav {
+  visibility: hidden;
+}
+body:has(.app-shell) .title-bar.floating {
+  display: none;
+}
+
+/* ───────────────────────── Session 4: header panels, composer, polls ───────────────────────── */
+
+/* Pinned messages and shared files drop down below the header, next to search. */
+.app-shell > .workspace-main {
+  position: relative;
+}
+.conversation-header .icon-button.active {
+  background: var(--nx-tint);
+  color: var(--accent);
+}
+.theme-light .conversation-header .icon-button.active {
+  color: var(--accent-strong);
+}
+/* Compact header: calls in a tinted capsule, the essentials in a second one; the rest lives in More. */
+.conversation-header .header-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent),
+    0 8px 20px -14px #000c;
+}
+.conversation-header .header-pill .icon-button {
+  width: 34px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--muted);
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease;
+}
+.conversation-header .header-pill .icon-button:hover {
+  scale: none;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.conversation-header .header-pill .icon-button.active {
+  color: var(--accent);
+  background: var(--nx-tint);
+}
+/* A hairline before the panel button: it changes the layout, the others act on the chat. */
+.conversation-header .header-pill > .icon-button[aria-label='Toggle details']:not(:first-child) {
+  margin-left: 7px;
+  overflow: visible;
+}
+.conversation-header .header-pill > .icon-button[aria-label='Toggle details']:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--line);
+}
+.conversation-header .header-pill > .icon-button[aria-label='Toggle details'] {
+  position: relative;
+}
+.conversation-header .header-call {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.conversation-header .header-call .icon-button {
+  color: var(--accent);
+}
+.conversation-header .header-call .icon-button:hover {
+  color: var(--accent-on);
+  background: var(--accent);
+}
+.theme-light .conversation-header .header-call .icon-button {
+  color: var(--accent-strong);
+}
+.theme-light .conversation-header .header-call .icon-button:hover {
+  color: var(--accent-on);
+  background: var(--accent-strong);
+}
+.header-panel {
+  position: absolute;
+  top: 62px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100% - 24px));
+  max-height: min(560px, calc(100% - 140px));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 94%, var(--bg));
+  box-shadow:
+    0 24px 60px -24px #000d,
+    0 2px 8px #0005;
+  transform-origin: top right;
+}
+.theme-light .header-panel {
+  box-shadow:
+    0 24px 60px -28px #1b253f66,
+    0 1px 4px #1b253f22;
+}
+.header-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.header-panel-head > svg {
+  color: var(--accent);
+}
+.header-panel-head strong {
+  flex: 1;
+  font-family: var(--nx-font-display);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 600;
+}
+.header-panel-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px;
+  overflow: auto;
+  scrollbar-color: #ffffff30 transparent;
+}
+.header-pin-card,
+.header-file-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+  transition:
+    border-color var(--nx-fast) ease,
+    background-color var(--nx-fast) ease;
+}
+.header-pin-card:hover,
+.header-file-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.header-file-card {
+  align-items: center;
+}
+.header-pin-body,
+.header-file-body {
+  flex: 1;
+  min-width: 0;
+}
+.header-pin-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.header-pin-meta strong {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.header-pin-meta time,
+.header-file-body small {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.header-pin-body p {
+  margin: 3px 0 0;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.header-file-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.header-file-body a {
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header-file-body a:hover {
+  color: var(--accent);
+}
+.header-file-thumb,
+.header-file-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.header-file-thumb {
+  padding: 0;
+  cursor: zoom-in;
+}
+.header-file-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.header-panel-jump {
+  flex: none;
+  align-self: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+  opacity: 0.75;
+  transition:
+    opacity var(--nx-fast) ease,
+    color var(--nx-fast) ease,
+    border-color var(--nx-fast) ease;
+}
+.header-pin-card:hover .header-panel-jump,
+.header-file-card:hover .header-panel-jump,
+.header-panel-jump:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--accent);
+  opacity: 1;
+}
+.header-panel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 18px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  text-align: center;
+}
+.header-panel-empty svg {
+  color: var(--accent);
+  opacity: 0.7;
+}
+.header-panel-empty p {
+  margin: 0;
+}
+
+/* The message box grows with what you type, up to a limit, then scrolls. */
+.composer-box textarea {
+  field-sizing: content;
+  min-height: 34px;
+  max-height: min(40vh, 320px);
+  overflow-y: auto;
+  scrollbar-color: #ffffff30 transparent;
+}
+.composer-box .composer-plus svg {
+  transition: rotate var(--nx-med) var(--nx-spring);
+}
+.composer-box .composer-plus:hover svg {
+  rotate: 90deg;
+}
+
+/* Polls */
+.poll-dialog.modal-content {
+  width: min(480px, calc(100vw - 32px));
+}
+.poll-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.poll-choice-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.poll-choice-input input {
+  flex: 1;
+}
+.poll-choice-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--nx-tint);
+  color: var(--accent);
+  font-family: var(--nx-font-display);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.poll-add-choice {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 600;
+}
+.poll-add-choice:hover {
+  background: var(--nx-tint);
+}
+.poll-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.poll-card {
+  width: min(460px, 100%);
+  margin: 4px 0 2px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    color-mix(in srgb, var(--text) 4%, transparent);
+}
+.poll-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.poll-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+}
+.poll-card-head strong {
+  font-family: var(--nx-font-display);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.poll-card-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-card-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 12px 7px 9px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font-size: calc(13.5px * var(--text-scale, 1));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--nx-fast) ease,
+    background-color var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-spring);
+}
+.poll-card-choice:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  translate: 2px 0;
+}
+.poll-card-choice:disabled {
+  cursor: default;
+}
+.poll-card-choice[data-mine='true'] {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.poll-card-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  transition: width var(--nx-slow) var(--nx-ease);
+  pointer-events: none;
+}
+.poll-card-choice[data-mine='true'] .poll-card-bar {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.poll-card-check {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: 50%;
+  color: var(--accent-on);
+  transition:
+    background-color var(--nx-fast) ease,
+    border-color var(--nx-fast) ease;
+}
+.poll-card-choice[data-mine='true'] .poll-card-check {
+  border-color: transparent;
+  background: var(--nx-grad);
+  animation: nx-pop var(--nx-med) var(--nx-spring);
+}
+.poll-card-label {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.poll-card-count {
+  position: relative;
+  flex: none;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+.poll-card-foot {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+
+/* ───────────────────────── Session 5: smooth scrolling and switching ───────────────────────── */
+
+/*
+  The message list measures each row to place the next one. A row's top margin used to leak out of
+  its item, so every row was measured 14px short and the list corrected itself while scrolling
+  (the jitter). flow-root keeps the margin inside the item.
+*/
+.message-list .message-block {
+  display: flow-root;
+}
+/* Rows are re-created as they scroll into view; only genuinely new messages animate their parts. */
+.message-list .message-row:not([data-nx-new]) .thread-link,
+.message-list .message-row:not([data-nx-new]) .reactions button,
+.message-list .message-row:not([data-nx-new]) .image-attachment img,
+.message-list .message-row:not([data-nx-new]) .media-attachment video,
+.message-list .message-row:not([data-nx-new]) .sticker-attachment img {
+  animation: none;
+}
+/* Switching chats, channels or modes: quicker, lighter swaps (no blur). */
+.conversation-header[data-nx-swap] > svg,
+.conversation-header[data-nx-swap] > h1,
+.conversation-header[data-nx-swap] > .header-topic,
+.secondary-sidebar[data-nx-swap] .sidebar-title strong {
+  animation: nx-view-in var(--nx-med) var(--nx-ease) backwards;
+}
+.workspace-main[data-nx-swap] > :not(.conversation-header),
+.secondary-sidebar[data-nx-swap] .sidebar-scroll {
+  animation: nx-view-in 0.18s var(--nx-ease) backwards;
+}
+
+/* ───────────────────────── Session 5: replies, mentions, previews ───────────────────────── */
+
+/* The message a reply points to: a small line with its author and text; click to go there. */
+.reply-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 4px;
+  padding: 2px 6px 2px 26px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease;
+}
+.reply-preview:disabled {
+  cursor: default;
+}
+.reply-preview:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+}
+/* The curved line from the reply up to the original, like Discord's. */
+.reply-preview-line {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  width: 14px;
+  height: 9px;
+  border-top: 2px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-top-left-radius: 7px;
+}
+.reply-preview .avatar {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  font-size: calc(7px * var(--text-scale, 1));
+}
+.reply-preview strong {
+  flex: none;
+  color: var(--text);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 600;
+}
+.reply-preview-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-row[data-jump-flash] {
+  animation: nx-flash 1.6s ease-out 1;
+}
+
+/* Someone talking to you (a mention of you or @everyone, or a reply to your message). */
+.message-row.for-me {
+  background: color-mix(in srgb, #f0b232 9%, transparent);
+  box-shadow: inset 2px 0 0 #f0b232;
+}
+.message-row.for-me:hover {
+  background: color-mix(in srgb, #f0b232 13%, transparent);
+}
+.theme-light .message-row.for-me {
+  background: color-mix(in srgb, #d99a10 12%, transparent);
+  box-shadow: inset 2px 0 0 #d99a10;
+}
+
+/* Pictures and videos waiting to be sent: a small preview each. */
+.staged-files .staged-media {
+  padding: 4px 6px 4px 4px;
+}
+.staged-files .staged-media img,
+.staged-files .staged-media video {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #0006;
+}
+.staged-files .staged-media img {
+  cursor: zoom-in;
+}
+.staged-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.staged-files .staged-name {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  animation: none;
+}
+
+/* Settings → shortcuts: the key box and its Clear button get room to breathe. */
+.shortcut-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shortcut-recorder {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--nx-fast) ease,
+    box-shadow var(--nx-med) var(--nx-ease);
+}
+.shortcut-recorder:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.shortcut-recorder[data-recording] {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 0 0 4px var(--nx-tint);
+}
+.shortcut-input .shortcut-clear {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+}
+.shortcut-hint {
+  display: block;
+  margin-top: 6px;
+}
+
+/* Settings → Notification sounds */
+.notification-sound-settings .sound-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.notification-sound-settings .sound-row .field {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+}
+.notification-sound-settings .sound-row .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+}
+.notification-sound-settings input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* "… is typing" just above the message box. It keeps its height so the list doesn't jump. */
+.typing-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin: 0 18px -2px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.typing-line strong {
+  color: var(--text);
+}
+.typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.typing-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: nx-typing 1.1s ease-in-out infinite;
+}
+.typing-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes nx-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -3px;
+  }
+}
+
+/* Invite card under a message with an invite code. */
+.invite-card {
+  width: min(430px, 100%);
+  margin: 6px 0 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.invite-card-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.invite-card-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.invite-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+  font-family: var(--nx-font-display);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.invite-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.invite-card-text strong {
+  overflow: hidden;
+  font-size: calc(15px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.invite-card-text span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.invite-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+}
+.invite-dot.online {
+  margin-left: 0;
+  background: var(--green);
+}
+.invite-card .primary-button,
+.invite-card .secondary-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Polls: closed polls, the winner, and who voted. */
+.poll-card[data-ended='true'] .poll-card-choice {
+  cursor: default;
+}
+.poll-card-choice[data-winner='true'] {
+  border-color: color-mix(in srgb, var(--green) 60%, transparent);
+}
+.poll-card-choice[data-winner='true'] .poll-card-bar {
+  background: color-mix(in srgb, var(--green) 22%, transparent);
+}
+.poll-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.poll-card-voters {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.poll-card-voters:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+.poll-votes-dialog.modal-content {
+  width: min(460px, calc(100vw - 32px));
+}
+.poll-votes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 60vh;
+  padding: 4px 24px 24px;
+  overflow: auto;
+}
+.poll-votes h4 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: calc(13.5px * var(--text-scale, 1));
+}
+.poll-votes h4 small {
+  color: var(--muted);
+}
+.poll-votes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-votes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.poll-votes li .avatar {
+  width: 24px;
+  height: 24px;
+}
+
+/* ───────────────────────── Session 5: broadcasts and recording consent ───────────────────────── */
+
+.broadcast-live {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #ff4d6a 18%, transparent);
+  color: #ff6b84;
+  font-family: var(--nx-font-display);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.broadcast-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: nx-blink 1.4s ease-in-out infinite;
+}
+.broadcast-live.small {
+  margin-left: auto;
+  padding: 1px 6px;
+  font-size: calc(9.5px * var(--text-scale, 1));
+}
+.nav-row .broadcast-icon {
+  color: #ff6b84;
+}
+.voice-lobby .broadcast-live {
+  margin-top: -6px;
+}
+.broadcast-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 12px 0;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid color-mix(in srgb, #ff4d6a 35%, var(--line));
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, #ff4d6a 14%, transparent), transparent 60%),
+    color-mix(in srgb, var(--text) 4%, transparent);
+  animation: nx-drop var(--nx-med) var(--nx-ease) backwards;
+}
+.broadcast-banner-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.broadcast-banner-copy strong {
+  overflow: hidden;
+  font-size: calc(14px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.broadcast-banner-copy span {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.broadcast-banner .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.call-view .broadcast-end {
+  margin-left: auto;
+}
+
+/* "Nova wants to record this call" */
+.recording-consent.modal-content {
+  width: min(460px, calc(100vw - 32px));
+}
+.recording-consent-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 24px 22px;
+}
+.recording-consent-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.recording-consent-who p {
+  margin: 0;
+  font-size: calc(15px * var(--text-scale, 1));
+}
+.recording-consent-risks {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, #f0b232 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #f0b232 9%, transparent);
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.recording-consent-risks svg {
+  flex: none;
+  color: #f0b232;
+}
+.recording-consent-risks ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 16px;
+}
+.recording-consent-body .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.recording-consent-body .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ───────────────────────── Day 4: friends, notes to self, privacy ───────────────────────── */
+
+.social-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.social-rows .nav-row svg {
+  color: var(--accent);
+}
+.theme-light .social-rows .nav-row svg {
+  color: var(--accent-strong);
+}
+
+.friends-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  animation: nx-view-in var(--nx-med) var(--nx-ease) backwards;
+}
+.friends-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.friends-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease;
+}
+.friends-tab:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.friends-tab.active {
+  background: var(--nx-tint);
+  color: var(--text);
+}
+.friends-tab.add {
+  margin-left: 4px;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+}
+.friends-tab.add.active {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--accent);
+}
+.friends-count {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--danger-on);
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+.friends-list {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 14px 18px;
+  overflow: auto;
+}
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  border-top: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+  transition: background-color var(--nx-fast) ease;
+}
+.friend-row:hover {
+  border-top-color: transparent;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.friend-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.friend-row-text strong {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+.friend-row-text small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.friend-row-actions {
+  display: flex;
+  gap: 6px;
+}
+.friend-row-actions .icon-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.friend-row-actions .friend-accept {
+  color: var(--green);
+}
+.friends-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 24px;
+  color: var(--muted);
+  text-align: center;
+}
+.friends-empty svg {
+  color: var(--accent);
+  opacity: 0.75;
+}
+.friends-empty p {
+  max-width: 380px;
+  margin: 0;
+}
+.friends-add {
+  padding: 22px 22px;
+}
+.friends-add h2 {
+  margin: 0 0 4px;
+  font-family: var(--nx-font-display);
+  font-size: calc(17px * var(--text-scale, 1));
+}
+.friends-add > p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.friends-add-row {
+  display: flex;
+  gap: 10px;
+  max-width: 620px;
+}
+.friends-add-row input {
+  flex: 1;
+}
+.friends-result {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.friends-result.ok {
+  color: var(--green);
+}
+.friend-tag {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--nx-tint);
+  color: var(--accent);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 700;
+}
+
+.privacy-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.privacy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.privacy-chip .avatar {
+  width: 24px;
+  height: 24px;
+}
+.privacy-chip .secondary-button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+/* ---------- Feedback 3 (0.40.0) ---------- */
+/* A message that the server hasn't confirmed yet stays greyed out from the first moment. */
+.pending-row .markdown-body,
+.pending-row .pending-files {
+  opacity: 0.5;
+  transition: opacity var(--nx-fast) ease;
+}
+.pending-row[data-state='failed'] .markdown-body {
+  opacity: 0.8;
+}
+/* Your reaction pops when you add or remove it (only the one you just pressed). */
+@keyframes nx-react-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.3);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.reactions button.pop {
+  animation: nx-react-pop 0.42s var(--nx-spring);
+}
+/* Receipt dot: grey sending/sent, red failed, yellow delivered, green read, blue read by everyone. */
+.receipt-dot {
+  --receipt: #8b9099;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--receipt);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.receipt-dot:disabled {
+  cursor: default;
+}
+.receipt-dot:not(:disabled):hover {
+  background: color-mix(in srgb, var(--receipt) 16%, transparent);
+}
+.receipt-dot-mark {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--receipt);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--receipt) 24%, transparent);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.receipt-dot small {
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 650;
+}
+.receipt-dot[data-state='failed'] {
+  --receipt: #ff5d6c;
+}
+.receipt-dot[data-state='delivered'] {
+  --receipt: #f2c443;
+}
+.receipt-dot[data-state='read'] {
+  --receipt: #3fd97f;
+}
+.receipt-dot[data-state='all-read'] {
+  --receipt: #4ea4ff;
+}
+.receipt-dot[data-state='sending'] .receipt-dot-mark {
+  animation: nx-receipt-pulse 1.1s ease-in-out infinite;
+}
+@keyframes nx-receipt-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+/* Follow-up messages have no time line, so their dot sits at the right edge of the row. */
+.receipt-side {
+  position: absolute;
+  right: 12px;
+  bottom: 3px;
+}
+/* Unread without a mention: just a dot (groups and servers). */
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0.75;
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+.rail-chat-unread.rail-mentions {
+  z-index: 1;
+}
+.notifications-clear {
+  margin-left: auto;
+  align-self: center;
+}
+/* Hidden chats behind a PIN. */
+.hidden-lock-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.nav-row-wrap.hidden-chat {
+  padding-left: 12px;
+}
+.nav-row-wrap.hidden-chat .nav-row {
+  opacity: 0.9;
+}
+.pin-form {
+  display: grid;
+  gap: 12px;
+}
+.pin-field {
+  display: grid;
+  gap: 6px;
+}
+.pin-field span {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.pin-field input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2, var(--surface));
+  color: var(--text);
+  font-size: calc(18px * var(--text-scale, 1));
+  letter-spacing: 0.45em;
+  text-align: center;
+}
+.hidden-chats-settings .settings-row-actions,
+.pin-form .settings-row-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* 0.40: profile picture shapes (the online dot sits outside the picture, so it is never cut). */
+.avatar[data-shape='circle'],
+.shape-swatch[data-shape='circle'],
+.crop-viewport[data-shape='circle'],
+.profile-card-picture[data-shape='circle'] {
+  border-radius: 50%;
+}
+.avatar[data-shape='square'],
+.shape-swatch[data-shape='square'],
+.crop-viewport[data-shape='square'],
+.profile-card-picture[data-shape='square'] {
+  border-radius: 12%;
+}
+.avatar[data-shape='hexagon'],
+.shape-swatch[data-shape='hexagon'],
+.crop-viewport[data-shape='hexagon'],
+.profile-card-picture[data-shape='hexagon'] {
+  border-radius: 0;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+}
+.avatar[data-shape='diamond'],
+.shape-swatch[data-shape='diamond'],
+.crop-viewport[data-shape='diamond'],
+.profile-card-picture[data-shape='diamond'] {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.avatar[data-shape='shield'],
+.shape-swatch[data-shape='shield'],
+.crop-viewport[data-shape='shield'],
+.profile-card-picture[data-shape='shield'] {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 98% 14%, 96% 58%, 50% 100%, 4% 58%, 2% 14%);
+}
+.avatar[data-shape='star'],
+.shape-swatch[data-shape='star'],
+.crop-viewport[data-shape='star'],
+.profile-card-picture[data-shape='star'] {
+  border-radius: 0;
+  clip-path: polygon(
+    50% 2%,
+    61.5% 35%,
+    97% 36%,
+    68.5% 57.5%,
+    79% 92%,
+    50% 71.5%,
+    21% 92%,
+    31.5% 57.5%,
+    3% 36%,
+    38.5% 35%
+  );
+}
+.avatar[data-shape='heart'],
+.shape-swatch[data-shape='heart'],
+.crop-viewport[data-shape='heart'],
+.profile-card-picture[data-shape='heart'] {
+  border-radius: 0;
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2093C20%2073%202%2053%202%2031%202%2014%2014%204%2028%204c10%200%2018%206%2022%2014C54%2010%2062%204%2072%204c14%200%2026%2010%2026%2027%200%2022-18%2042-48%2062z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2093C20%2073%202%2053%202%2031%202%2014%2014%204%2028%204c10%200%2018%206%2022%2014C54%2010%2062%204%2072%204c14%200%2026%2010%2026%2027%200%2022-18%2042-48%2062z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+}
+.avatar[data-shape='flower'],
+.shape-swatch[data-shape='flower'],
+.crop-viewport[data-shape='flower'],
+.profile-card-picture[data-shape='flower'] {
+  border-radius: 0;
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2734%27%2F%3E%3Ccircle%20cx%3D%2782.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2782.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2718.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2718.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2734%27%2F%3E%3Ccircle%20cx%3D%2782.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2782.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2718.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2718.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+}
+.avatar[data-shape='blob'],
+.shape-swatch[data-shape='blob'],
+.crop-viewport[data-shape='blob'],
+.profile-card-picture[data-shape='blob'] {
+  border-radius: 0;
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M54%204C78%206%2097%2024%2095%2050%2093%2077%2074%2097%2047%2096%2021%2095%204%2076%205%2050%206%2024%2028%202%2054%204z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M54%204C78%206%2097%2024%2095%2050%2093%2077%2074%2097%2047%2096%2021%2095%204%2076%205%2050%206%2024%2028%202%2054%204z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+}
+.shape-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shape-picker button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 64px;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    border-color var(--nx-fast) ease,
+    background-color var(--nx-fast) ease;
+}
+.shape-picker button:hover {
+  background: var(--nx-tint, #ffffff0a);
+}
+.shape-picker button.active {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.shape-picker small {
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+.shape-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 34%;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #1b1d23));
+}
+.avatar-crop {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.crop-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 34%;
+  background: #000;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.crop-viewport:active {
+  cursor: grabbing;
+}
+.crop-viewport img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+}
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.crop-zoom input {
+  flex: 1;
+}
+.avatar-crop .dialog-actions {
+  justify-self: stretch;
+}
+/* Owner crown in member lists; group pictures. */
+.owner-crown {
+  margin-left: 5px;
+  color: #f2c443;
+  vertical-align: -1px;
+}
+.group-avatar.has-picture {
+  overflow: hidden;
+  padding: 0;
+}
+.group-avatar.has-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Poll: who voted for each choice (three faces, then +N). */
+.poll-voter-faces {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding-right: 8px;
+}
+.poll-voter-faces .avatar {
+  width: 20px;
+  height: 20px;
+  margin-left: -6px;
+  box-shadow: 0 0 0 2px var(--surface);
+  font-size: calc(8px * var(--text-scale, 1));
+}
+.poll-voter-faces .avatar:first-child {
+  margin-left: 0;
+}
+.poll-voter-faces small {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 650;
+}
+.poll-card-voters:disabled {
+  opacity: 0.55;
+}
+/* Upload progress on a staged file, with Cancel. */
+.upload-progress {
+  position: relative;
+  overflow: hidden;
+  width: 64px;
+  height: 5px;
+  flex: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.upload-progress i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+/* Fun loading screen: orbiting dots around the mark, playful steps, tips and fun facts. */
+.fun-loading {
+  gap: 10px;
+  background:
+    radial-gradient(
+      60% 50% at 50% 40%,
+      color-mix(in srgb, var(--accent, #c4f24a) 14%, transparent),
+      transparent 70%
+    ),
+    #07080a;
+}
+.fun-loading-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  margin-bottom: 8px;
+}
+@keyframes nx-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+.fun-loading-title {
+  margin: 0;
+  font-family: var(--nx-font-display, inherit);
+  font-size: calc(22px * var(--text-scale, 1));
+}
+.loading-screen .fun-loading-step {
+  margin: 0;
+  color: #c9ccd4;
+  animation: nx-fade-in 0.4s ease backwards;
+}
+.loading-screen .fun-loading-hint {
+  max-width: 440px;
+  margin: 18px 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #ffffff14;
+  border-radius: 14px;
+  background: #ffffff08;
+  color: #a7abb6;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.5;
+  text-align: center;
+  animation: nx-fade-in 0.6s ease backwards;
+}
+
+/* The owner crown sits on the same line as the name. */
+.member-row strong:has(.owner-crown) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+/* Crop window: a compact dialog with the shapes centred in rows of five. */
+.modal-content.avatar-crop-dialog {
+  width: min(440px, calc(100vw - 32px));
+}
+.avatar-crop .shape-picker {
+  justify-content: center;
+  max-width: 100%;
+}
+.avatar-crop .shape-picker button {
+  width: 68px;
+}
+
+/* ---------- 0.50: Orbit brand ---------- */
+.orbit-logo {
+  display: block;
+  overflow: visible;
+}
+.orbit-logo-ring {
+  fill: none;
+  stroke: #2bd9a8;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.orbit-logo-planet {
+  fill: var(--accent, #c4f24a);
+}
+.orbit-logo-friend {
+  fill: #f3f4f6;
+}
+.auth-logo {
+  margin: 0 auto 6px;
+  animation: nx-breathe 3.2s ease-in-out infinite;
+}
+.fun-loading-mark .orbit-logo {
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent, #c4f24a) 35%, transparent));
+}
+/* The O of "Orbit" is a small ringed planet. */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.ringed-o-wrap {
+  position: relative;
+  display: inline-block;
+}
+.ringed-o-text {
+  color: transparent;
+}
+.ringed-o {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.45em;
+  height: 1.45em;
+  overflow: visible;
+  transform: translate(-50%, -46%);
+  pointer-events: none;
+}
+.ringed-o-letter {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+}
+.ringed-o-ring {
+  fill: none;
+  stroke: var(--accent, #c4f24a);
+  stroke-width: 1.7;
+}
+
+/* ---------- 0.50: link previews ---------- */
+.link-previews {
+  display: grid;
+  gap: 8px;
+  max-width: 540px;
+  margin-top: 6px;
+}
+.link-preview {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--nx-fast) ease;
+}
+.link-preview:hover {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+.link-preview-text {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+.link-preview-text small {
+  color: var(--muted);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+.link-preview-text strong,
+.link-preview-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+.link-preview-text strong {
+  color: var(--accent-link, var(--accent));
+  font-size: calc(14px * var(--text-scale, 1));
+  -webkit-line-clamp: 2;
+}
+.link-preview-description {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  line-height: 1.45;
+  -webkit-line-clamp: 3;
+}
+.link-preview-thumb {
+  position: relative;
+  flex: none;
+  width: 120px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0006;
+}
+.link-preview.video .link-preview-thumb {
+  width: 160px;
+  height: 90px;
+}
+.link-preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.link-preview-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.link-preview-play svg {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+}
+.link-preview-image {
+  max-width: min(420px, 100%);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.link-preview-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 10px;
+}
+/* Lists in messages keep their numbers and bullets (the CSS reset removes them everywhere). */
+.markdown-body ol {
+  list-style: decimal;
+}
+/* 0.62: numbered lists show their own number text (so it copies). */
+.markdown-body ol.numbered-list {
+  list-style: none;
+  padding-left: 4px;
+}
+.markdown-body .list-number {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.markdown-body ul {
+  list-style: disc;
+}
+.markdown-body ul ul {
+  list-style: circle;
+}
+.markdown-body li {
+  display: list-item;
+}
+.markdown-body li::marker {
+  color: var(--muted);
+}
+/* /help window. */
+.help-dialog ul {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.help-dialog li {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 10px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.help-dialog code {
+  color: var(--accent-link, var(--accent));
+}
+.help-dialog p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  line-height: 1.6;
+}
+/* Spoiler label: a small pill that always fits inside the spoiler, however short it is. */
+.message-spoiler[data-state='hidden'] {
+  min-width: 76px;
+  min-height: 30px;
+}
+.message-spoiler[data-state='hidden'] .spoiler-toggle::before {
+  content: none;
+}
+.message-spoiler[data-state='hidden'] .spoiler-label {
+  max-width: calc(100% - 8px);
+  overflow: hidden;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  font-size: calc(10.5px * var(--text-scale, 1));
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Drop files anywhere on the chat. */
+.message-area {
+  position: relative;
+}
+.drop-overlay {
+  position: absolute;
+  inset: 10px;
+  z-index: 40;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  border: 2px dashed var(--accent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg, #07080a) 78%, transparent);
+  color: var(--accent);
+  font-size: calc(15px * var(--text-scale, 1));
+  pointer-events: none;
+  animation: nx-fade-in 0.15s ease;
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- 0.50: chat list and top bar ---------- */
+.dm-label {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.dm-label > span,
+.dm-activity {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-activity {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.rail-name-stack {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+.rail-activity {
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: calc(10px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pin-ghost {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+.rail-server-item,
+.rail-chat-item {
+  touch-action: pan-x;
+}
+
+/* ---------- 0.50: notifications ---------- */
+/* Mention numbers in your theme colour. */
+.rail-chat-unread.rail-mentions {
+  background: var(--accent);
+  color: var(--accent-on, #000);
+}
+/* The chats/servers button lifts smoothly on hover and settles back the same way. */
+.server-rail .mode-toggle {
+  will-change: translate;
+  transition:
+    translate 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.24s ease,
+    filter 0.2s ease;
+}
+.server-rail .mode-toggle:hover {
+  translate: 0 -2px;
+  filter: brightness(1.06);
+}
+.server-rail .mode-toggle .mode-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 2;
+}
+/* Pings and calls drop down from the bell. */
+.bell-drops {
+  position: fixed;
+  top: 74px;
+  right: 18px;
+  z-index: 70;
+  display: grid;
+  gap: 8px;
+  width: min(340px, calc(100vw - 36px));
+  pointer-events: none;
+}
+.bell-drop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+.bell-drop-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bell-drop-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.bell-drop-avatar.ringing {
+  border-radius: 34%;
+  animation: nx-ring 1.6s ease-out infinite;
+}
+.bell-drop-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.bell-drop-copy strong {
+  overflow: hidden;
+  font-size: calc(13px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bell-drop-copy span {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-drop-actions {
+  display: grid;
+  flex: none;
+  gap: 6px;
+}
+.call-drop-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 92px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    filter var(--nx-fast) ease,
+    translate var(--nx-fast) ease;
+}
+.call-drop-button:hover {
+  filter: brightness(1.1);
+  translate: 0 -1px;
+}
+.call-drop-button.join {
+  background: #2fbf71;
+}
+.call-drop-button.decline {
+  background: #e0425c;
+}
+
+/* ---------- 0.50: blocked messages in shared groups and servers ---------- */
+.blocked-message-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 8px 0 62px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.blocked-message-toggle {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  cursor: pointer;
+}
+
+/* 0.50: spam cooldown chip above the message box. */
+.composer-shell {
+  position: relative;
+}
+.cooldown-chip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, #7cc7ff 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, #10283a 92%, transparent);
+  color: #bfe4ff;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.link-button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-link, var(--accent));
+  font-size: calc(12.5px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 0.50: profile card — the picture keeps its shape, and server roles ---------- */
+.profile-card-picture {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: 28%;
+}
+.profile-card-avatar .profile-card-picture img {
+  border-radius: 0;
+}
+.profile-card-avatar[data-shape='circle'],
+.profile-card-avatar[data-shape='circle'] .profile-card-picture {
+  border-radius: 50%;
+}
+.profile-card-avatar[data-shape='square'] {
+  border-radius: 18%;
+}
+/* Cut-out shapes: the panel-coloured ring follows the outline instead of a rounded square. */
+.profile-card-avatar[data-shape]:not([data-shape='circle'], [data-shape='square']) {
+  border-color: transparent;
+  background: none;
+  filter: drop-shadow(3px 0 0 var(--panel)) drop-shadow(-3px 0 0 var(--panel))
+    drop-shadow(0 3px 0 var(--panel)) drop-shadow(0 -3px 0 var(--panel));
+}
+.profile-card-avatar[data-shape]:not([data-shape='circle'], [data-shape='square']) .profile-card-picture {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 62%, #101115), #20232b);
+}
+.profile-card-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.profile-card-roles + .profile-card-roles {
+  margin-top: 6px;
+}
+.profile-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-role.owner {
+  border-color: color-mix(in srgb, #f5c542 45%, transparent);
+  background: color-mix(in srgb, #f5c542 14%, transparent);
+  color: #f5c542;
+}
+
+/* ---------- 0.50: read receipts — readable menus, and the hover buttons leave the dot visible ---------- */
+.context-menu-heading {
+  overflow: visible;
+  line-height: 1.35;
+  text-overflow: clip;
+  white-space: normal;
+}
+.context-menu-icon:has(.avatar) {
+  width: 24px;
+  margin-right: 2px;
+}
+.context-menu-icon .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: calc(10px * var(--text-scale, 1));
+}
+.context-menu button kbd {
+  flex: none;
+  margin-left: 10px;
+}
+.message-row:has(.receipt-side) .message-actions {
+  right: 46px;
+}
+
+/* ---------- 0.50: the details panel grows in and shrinks away; the chat resizes with it ---------- */
+.app-shell > .details-sidebar {
+  animation: nx-details-open 0.3s var(--nx-ease) backwards;
+}
+.app-shell[data-details-leaving] > .details-sidebar {
+  pointer-events: none;
+  animation: nx-details-close 0.19s var(--nx-ease) forwards;
+}
+@keyframes nx-details-open {
+  from {
+    width: 0;
+    min-width: 0;
+    margin-left: calc(var(--nx-gap) * -1);
+    opacity: 0;
+    translate: 20px 0;
+  }
+}
+@keyframes nx-details-close {
+  to {
+    width: 0;
+    min-width: 0;
+    margin-left: calc(var(--nx-gap) * -1);
+    opacity: 0;
+    translate: 20px 0;
+  }
+}
+.reduce-motion > .details-sidebar {
+  animation: none;
+}
+
+/* ---------- 0.50: icon buttons settle back at once after hover (the bounce is only on the way up) ---------- */
+.icon-button {
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease,
+    opacity var(--nx-fast) ease,
+    scale 0.12s ease-out,
+    translate 0.12s ease-out;
+}
+.icon-button:hover:not(:disabled) {
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease,
+    opacity var(--nx-fast) ease,
+    scale 0.22s var(--nx-spring),
+    translate 0.22s var(--nx-spring);
+}
+
+/* ---------- 0.50: upload progress — a theme-coloured bar under each picture, and a moving bar before the first number ---------- */
+.staged-files .staged-thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 8px;
+  background: none;
+  animation: none;
+}
+.staged-files .staged-thumb img,
+.staged-files .staged-thumb video {
+  display: block;
+}
+.staged-files .staged-thumb-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  height: 4px;
+  padding: 0;
+  border-radius: 0;
+  background: rgb(0 0 0 / 0.45);
+  animation: none;
+}
+.staged-files .staged-thumb-progress i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  transition: width 0.2s ease;
+}
+.staged-files .staged-media .upload-progress {
+  display: none;
+}
+.upload-progress i[data-waiting],
+.staged-files .staged-thumb-progress i[data-waiting] {
+  width: 35% !important;
+  animation: nx-upload-wait 1.1s ease-in-out infinite;
+}
+@keyframes nx-upload-wait {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 300% 0;
+  }
+}
+
+/* 0.50: room for the ring around the O (it reaches past the letter), even in the clipped title bar. */
+.title-bar-location:has(.brand-wordmark) {
+  overflow: visible;
+}
+.title-bar-location .ringed-o-wrap {
+  margin-left: 0.28em;
+}
+/* A little room for the ring after a word ("Opening Orbit", "Welcome to Orbit"). */
+.brand-wordmark .ringed-o-wrap {
+  margin-left: 0.12em;
+}
+.title-bar-location .brand-wordmark .ringed-o-wrap {
+  margin-left: 0.28em;
+}
+
+/* ---------- 0.51: video player ---------- */
+.media-attachment.video-attachment {
+  max-width: min(560px, 100%);
+}
+.video-player {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+  outline: none;
+  line-height: 0;
+}
+.video-player:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.media-attachment .video-player video {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  max-height: 340px;
+  border-radius: 0;
+  object-fit: contain;
+  background: #000;
+  cursor: pointer;
+}
+.video-player.idle,
+.video-player.idle video {
+  cursor: none;
+}
+.video-big-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0 0 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 88%, transparent);
+  box-shadow: 0 10px 30px -8px var(--nx-glow, var(--accent));
+  color: var(--accent-on);
+  cursor: pointer;
+  translate: -50% -50%;
+  transition: scale 0.18s var(--nx-spring);
+}
+.video-big-play:hover {
+  scale: 1.08;
+}
+.video-controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 18px 10px 6px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  line-height: normal;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.video-player:hover .video-controls,
+.video-player:focus-within .video-controls,
+.video-player:not(.playing) .video-controls {
+  opacity: 1;
+}
+.video-player.idle .video-controls {
+  opacity: 0;
+}
+.video-seek {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 0 0 4px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--progress, 0%),
+    rgb(255 255 255 / 0.45) var(--progress, 0%) var(--loaded, 0%),
+    rgb(255 255 255 / 0.2) var(--loaded, 0%)
+  ) !important;
+  transition: height 0.15s ease;
+}
+.video-seek:hover {
+  height: 6px;
+}
+.video-player input[type='range']::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.25);
+}
+.video-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #fff;
+}
+.video-bar button,
+.video-bar a {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.video-bar button:hover,
+.video-bar a:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+.video-volume {
+  display: flex;
+  align-items: center;
+}
+.video-volume input {
+  width: 0;
+  height: 4px;
+  opacity: 0;
+  background: linear-gradient(
+    to right,
+    #fff var(--progress, 100%),
+    rgb(255 255 255 / 0.3) var(--progress, 100%)
+  ) !important;
+  transition:
+    width 0.2s ease,
+    opacity 0.2s ease,
+    margin 0.2s ease;
+}
+.video-volume:hover input,
+.video-volume:focus-within input {
+  width: 70px;
+  margin: 0 6px 0 2px;
+  opacity: 1;
+}
+.video-time {
+  padding: 0 6px;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.video-spacer {
+  flex: 1;
+}
+.video-speed {
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.video-player.fullscreen {
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+}
+.media-attachment .video-player.fullscreen video {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+}
+.video-player.fullscreen .video-controls {
+  padding: 30px 24px 14px;
+}
+.video-failed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.4;
+}
+.video-failed a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+
+/* ---------- 0.51: GIF links play as GIFs ---------- */
+.link-preview-gif {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: min(420px, 100%);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  cursor: zoom-in;
+}
+.link-preview-gif img {
+  display: block;
+  min-width: 80px;
+  min-height: 60px;
+  max-width: min(420px, 100%);
+  max-height: 320px;
+  object-fit: contain;
+}
+.link-preview-gif .gif-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.link-preview-gif:hover .gif-badge,
+.link-preview-gif:focus-visible .gif-badge {
+  opacity: 1;
+}
+
+/* ---------- 0.51: ban length ---------- */
+.ban-length {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ban-length legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.ban-length-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ban-length-options button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+}
+.ban-length-options button:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.ban-length-options button.selected {
+  border-color: color-mix(in srgb, var(--danger) 60%, transparent);
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+.ban-length-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ban-length-custom input {
+  width: 90px;
+}
+.ban-length-custom input,
+.ban-length-custom select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2, var(--surface));
+  color: var(--text);
+}
+.ban-ends {
+  color: var(--amber, #f2c443);
+}
+.ban-ends.permanent {
+  color: var(--muted);
+}
+
+/* ---------- 0.57 (#1): games — "Playing" lines, the games list on profiles ---------- */
+.member-row .member-playing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+}
+.member-row .member-playing svg {
+  flex: none;
+}
+.profile-games {
+  display: grid;
+  gap: 8px;
+}
+.profile-playing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+}
+.profile-playing svg {
+  flex: none;
+  color: var(--accent);
+}
+.profile-game-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-game {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.profile-game > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-game small {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+button.profile-game {
+  cursor: pointer;
+}
+button.profile-game:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+button.profile-game:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 0.57 (#4): your own theme's background picture or GIF (the ambient lights make way) ---------- */
+.app-shell[data-custom-image='true']:not(.appearance-preview) {
+  background:
+    linear-gradient(var(--theme-shade), var(--theme-shade)),
+    var(--theme-image) center / cover no-repeat,
+    var(--bg);
+}
+.app-shell[data-custom-image='true']:not(.appearance-preview)::before,
+.app-shell[data-custom-image='true']:not(.appearance-preview)::after {
+  display: none;
+}
+
+/* ---------- 0.57 (#3, #17): server themes — section colours and a font per channel ---------- */
+.channel-category[data-section-color='true'] .category-toggle {
+  color: var(--section-color);
+}
+.channel-category[data-section-color='true'] .section-heading::before {
+  content: '';
+  width: 3px;
+  align-self: stretch;
+  margin-right: 4px;
+  border-radius: 2px;
+  background: var(--section-color);
+}
+.app-shell[data-channel-font='serif'] .workspace-main .markdown-body {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.app-shell[data-channel-font='mono'] .workspace-main .markdown-body {
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+.app-shell[data-channel-font='narrow'] .workspace-main .markdown-body {
+  font-family: Bahnschrift, 'Arial Narrow', sans-serif;
+}
+.app-shell[data-channel-font='hand'] .workspace-main .markdown-body {
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+}
+.server-theme-settings {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.server-theme-settings h4 {
+  margin: 6px 0 0;
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.server-theme-preview {
+  max-width: 100%;
+  max-height: 140px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* ---------- 0.57 (#7): whiteboards ---------- */
+.modal-content.whiteboard-dialog {
+  width: min(1100px, calc(100vw - 48px));
+  max-width: none;
+  display: grid;
+  gap: 10px;
+}
+.whiteboard-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.whiteboard-tools .header-spacer {
+  flex: 1;
+}
+.whiteboard-tools .active {
+  outline: 2px solid var(--accent);
+}
+.whiteboard-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.whiteboard-swatch[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.whiteboard-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(13px * var(--text-scale, 1));
+  color: var(--muted);
+}
+.whiteboard-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #fbfbf8;
+  touch-action: none;
+}
+.whiteboard-canvas[data-can-draw='true'] {
+  cursor: crosshair;
+}
+.whiteboard-people {
+  display: grid;
+  gap: 6px;
+}
+.whiteboard-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.whiteboard-person > span {
+  flex: 1;
+}
+/* 0.62 (#17): where the messages you hadn't read start. */
+.unread-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px 4px;
+  color: var(--danger);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.unread-divider::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--danger);
+  opacity: 0.6;
+}
+/* 0.62 (#12): the welcome screen and rules new members accept. */
+.rules-gate {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin: 8px 16px 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  max-height: 55vh;
+  overflow: auto;
+}
+.rules-gate h2 {
+  margin: 0;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+.rules-gate-rules {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+/* 0.62 (#21, #22, #14): reports, invites and activity in server settings. */
+.report-row {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.report-row p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.report-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.invite-joins {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.stats-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 90px;
+  margin: 6px 0 16px;
+}
+.stats-bars span {
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+  min-width: 0;
+}
+.stats-bars i {
+  align-self: end;
+  display: block;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+.stats-bars small {
+  font-size: calc(9px * var(--text-scale, 1));
+  color: var(--muted);
+  text-align: center;
+  overflow: hidden;
+}
+.stats-channels {
+  padding-left: 20px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+/* 0.62 (#9): the picture editor. */
+.image-markup-dialog {
+  width: min(960px, 94vw);
+  max-width: none;
+}
+.image-markup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+/* 0.62.3 (report 4): the tools as one segmented bar. */
+.image-markup-tools {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.image-markup-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.image-markup-tools button:hover {
+  color: var(--text);
+}
+.image-markup-tools button[aria-pressed='true'] {
+  background: var(--surface-hover);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.image-markup-colours {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.image-markup-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+.image-markup-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--main), 0 0 0 4px var(--accent);
+}
+/* Draw something: pen sizes as dots, and the page shown as paper. */
+.image-markup-sizes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+}
+.image-markup-size {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  cursor: pointer;
+}
+.image-markup-size i {
+  border-radius: 50%;
+  background: var(--text);
+}
+.image-markup-size[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--nx-tint);
+}
+.image-markup-drawing .image-markup-stage canvas {
+  box-shadow: 0 6px 24px -12px rgb(0 0 0 / 0.5);
+}
+.image-markup-spacer {
+  flex: 1;
+}
+.image-markup-bar .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.image-markup-hint {
+  margin-top: 10px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.image-markup-stage {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  max-height: 58vh;
+  margin-top: 10px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: repeating-conic-gradient(#8882 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+}
+.image-markup-stage canvas {
+  max-width: 100%;
+  max-height: calc(58vh - 28px);
+  border-radius: 6px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.image-markup-heading {
+  margin-top: 18px;
+  margin-bottom: 8px;
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* Each filter shows on a small copy of the picture. */
+.image-markup-filters {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+}
+.image-markup-filter {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+}
+.image-markup-filter:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.image-markup-filter img {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.image-markup-filter[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+}
+/* 0.62 (#5): "Listening to" on profiles. */
+.profile-music-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--green);
+}
+/* 0.62 (#13): message text size and high contrast (this PC). */
+.app-shell[data-text-size='90'] .message-content .markdown-body,
+.app-shell[data-text-size='90'] .composer-shell textarea {
+  zoom: 0.9;
+}
+.app-shell[data-text-size='115'] .message-content .markdown-body,
+.app-shell[data-text-size='115'] .composer-shell textarea {
+  zoom: 1.15;
+}
+.app-shell[data-text-size='130'] .message-content .markdown-body,
+.app-shell[data-text-size='130'] .composer-shell textarea {
+  zoom: 1.3;
+}
+/* 0.78: interface text size — every px font size is multiplied by --text-scale. */
+.app-shell[data-interface-size='90'] {
+  --text-scale: 0.9;
+}
+.app-shell[data-interface-size='115'] {
+  --text-scale: 1.15;
+}
+.app-shell[data-interface-size='130'] {
+  --text-scale: 1.3;
+}
+/* Messages and the message box follow Message text size (above), not the interface size. */
+.app-shell .message-content .markdown-body,
+.app-shell .composer-shell textarea {
+  --text-scale: 1;
+}
+.app-shell.high-contrast {
+  --muted: color-mix(in srgb, var(--text) 82%, transparent) !important;
+  --line: color-mix(in srgb, var(--text) 50%, transparent) !important;
+}
+.app-shell.high-contrast :focus-visible {
+  outline: 3px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+/* 0.62 (#18): a chat's own wallpaper and colour — on the whole window since 0.62.3 (chatLookStyle, `windowLook`);
+   the ambient lights make way, as for your own theme's picture. */
+.app-shell[data-chat-look='wallpaper']:not(.appearance-preview)::before,
+.app-shell[data-chat-look='wallpaper']:not(.appearance-preview)::after {
+  display: none;
+}
+/* 0.63 (Day 3): the wallpaper is painted once, on the frame; the panels let it through (and blurring a smooth
+   wallpaper changes nothing you can see, so they don't). */
+.app-shell[data-chat-look='wallpaper'] > .secondary-sidebar,
+.app-shell[data-chat-look='wallpaper'] > .workspace-main,
+.app-shell[data-chat-look='wallpaper'] > .details-sidebar {
+  background: transparent;
+  backdrop-filter: none;
+}
+/* Readable on whatever you pick: the veil over the wallpaper grows with its brightness (`--chat-light`, 0–1) —
+   darker in dark themes, lighter in the light theme — and dark themes give text a soft shadow. */
+.app-shell {
+  --chat-veil: rgb(0 0 0 / clamp(0, calc((var(--chat-light, 0.3) - 0.3) * 1.2), 0.55));
+}
+.app-shell.theme-light {
+  --chat-veil: rgb(255 255 255 / clamp(0, calc((0.7 - var(--chat-light, 0.7)) * 1.2), 0.6));
+}
+.app-shell[data-chat-look='wallpaper']:not(.theme-light) :is(.secondary-sidebar, .workspace-main, .details-sidebar, .title-bar) {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+/* Its notifications (pop-up notes and the bell's drop-downs) take its colour too. */
+.app-shell[data-chat-look] .toast,
+.app-shell[data-chat-look] .bell-drop {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: color-mix(in srgb, var(--accent) 18%, color-mix(in srgb, var(--surface) 94%, transparent));
+}
+.chat-look-preview {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--main);
+}
+.chat-look-bubble {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+}
+.chat-look-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chat-look-choices button,
+.chat-look-upload {
+  min-width: 64px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(12px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.chat-look-choices button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+}
+.chat-look-swatch {
+  min-width: 32px !important;
+  height: 32px;
+  border-radius: 50% !important;
+}
+.chat-look-upload input {
+  display: none;
+}
+/* 0.62 (#23): accounts on this PC. */
+.account-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.account-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.account-list li[data-active] {
+  border-color: var(--accent);
+}
+.account-list small {
+  grid-column: 1;
+  color: var(--muted);
+}
+
+/* 0.62.1 (report 2): a private temporary room — the hourglass with a small lock. */
+.temp-room-icon {
+  position: relative;
+  display: inline-flex;
+}
+.temp-room-icon svg + svg {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  padding: 1px;
+  border-radius: 4px;
+  background: var(--sidebar, var(--panel));
+  color: var(--accent);
+}
+.temp-room-people {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.temp-room-people ul {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.temp-room-people label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.temp-room-people label:hover {
+  background: var(--nx-hover, #ffffff0d);
+}
+
+/* 0.62.1 (report 8): a server's welcome screen and Orbit's welcome for new accounts. */
+.server-welcome .server-welcome-badge {
+  width: 64px;
+  height: 64px;
+  margin: 4px auto 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong, var(--accent)));
+  color: #fff;
+  font-size: calc(28px * var(--text-scale, 1));
+  font-weight: 800;
+  box-shadow: 0 12px 30px -12px var(--accent);
+}
+.server-welcome .markdown-body {
+  text-align: center;
+}
+.server-welcome-rules {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--nx-bubble, #ffffff0a);
+}
+.server-welcome-rules h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: calc(14px * var(--text-scale, 1));
+}
+.server-welcome-rules .markdown-body {
+  text-align: left;
+  max-height: 40vh;
+  overflow: auto;
+}
+.server-welcome-preview {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.app-welcome-steps {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.app-welcome-steps button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-welcome-steps button:hover,
+.app-welcome-steps button:focus-visible {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.app-welcome-steps strong,
+.app-welcome-steps small {
+  display: block;
+}
+.app-welcome-steps small {
+  color: var(--muted);
+}
+.app-welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+
+/* 0.62.1 (report 9): your own colours and saved themes in "Wallpaper and theme". */
+.chat-look-own {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.chat-look-own[aria-pressed] {
+  outline: 2px solid var(--accent);
+}
+.chat-look-own input[type='color'] {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.chat-look-theme {
+  position: relative;
+  display: inline-flex;
+}
+.chat-look-theme > button:first-child {
+  color: #fff;
+  text-shadow: 0 1px 2px #000a;
+}
+.chat-look-theme-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 0 !important;
+  width: 18px;
+  height: 18px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  line-height: 1;
+}
+.chat-look-save {
+  display: flex;
+  gap: 8px;
+}
+.chat-look-save input {
+  flex: 1;
+}
+
+/* 0.62.1: these dialogs' content sat on the dialog's edge (Modal adds no padding of its own). */
+.chat-look-dialog,
+.image-markup-dialog,
+.temp-room-dialog,
+.server-welcome,
+.app-welcome {
+  padding-bottom: 22px;
+}
+.chat-look-dialog > :not(.modal-head),
+.image-markup-dialog > :not(.modal-head),
+.temp-room-dialog > :not(.modal-head),
+.server-welcome > :not(.modal-head),
+.app-welcome > :not(.modal-head) {
+  margin-left: 24px;
+  margin-right: 24px;
+}
+.chat-look-dialog > .chat-look-preview,
+.image-markup-dialog > .image-markup-bar,
+.temp-room-dialog > :first-of-type:not(.modal-head),
+.app-welcome > p:first-of-type {
+  margin-top: 18px;
+}
+.chat-look-dialog h4 {
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+.temp-room-dialog > * + * {
+  margin-top: 12px;
+}
+
+/* Day 2 #3: "Can't reach the server" / "You're offline" / "Back online" under the chat's title (connectionBar.tsx). */
+.connection-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 8px 12px 0;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale, 1));
+  animation: nx-drop var(--nx-med) var(--nx-ease) backwards;
+}
+.connection-bar > svg {
+  flex: 0 0 auto;
+  color: var(--amber);
+}
+.connection-bar.back {
+  border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+.connection-bar.back > svg {
+  color: var(--green);
+}
+
+/* Day 2 #4: Settings → Help → Database backups (dbBackups.tsx). */
+.db-backup-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.db-backup-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.db-backup-list li > span {
+  flex: 1;
+  min-width: 0;
+}
+/* Day 2 #7: Settings → Signed-in devices (AccountSecurity.tsx) reuses the backup rows. */
+.device-list li > .device-icon {
+  flex: none;
+  display: grid;
+  color: var(--accent);
+}
+.device-list small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.device-list .device-current {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Day 2 #6: Settings → Server owner (OwnerPage.tsx). */
+.owner-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px 16px;
+  margin: 0 0 12px;
+}
+.owner-facts dt {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.owner-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.owner-meter {
+  height: 6px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+.owner-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.owner-warning {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  color: var(--danger);
+  font-weight: 600;
+}
+.owner-accounts-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.owner-accounts-tools input {
+  flex: 1 1 180px;
+}
+.owner-accounts-tools .segmented button {
+  white-space: nowrap;
+}
+.owner-account-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.owner-account-list li {
+  padding: 8px 8px 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.owner-account-list li[data-state='off'],
+.owner-account-list li[data-state='age-locked'] {
+  opacity: 0.75;
+}
+.owner-account-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.owner-account-name {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.owner-account-name small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.owner-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+}
+.owner-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.owner-code {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+}
+.owner-code p {
+  margin: 0;
+}
+.owner-code code {
+  overflow-wrap: anywhere;
+  font-size: calc(13px * var(--text-scale, 1));
+  user-select: all;
+}
+
+/* 0.65.1: the welcome tour — one page per part of Orbit, dots to jump, Back / Next and Skip all. */
+.modal-content.app-tour {
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+}
+/* One height for every page (the tallest), so Back and Next stay put; less on short windows. */
+.app-tour-page {
+  min-height: min(530px, calc(85vh - 190px));
+  margin-top: 18px;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.reduce-motion .app-tour-page {
+  animation: none;
+}
+.app-tour-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.app-welcome-icon.app-tour-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+.app-tour-count {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.app-tour-head h3 {
+  margin: 2px 0 0;
+  font-size: calc(20px * var(--text-scale, 1));
+}
+.app-tour-intro {
+  margin: 12px 0 10px;
+  line-height: 1.5;
+}
+.app-tour-points {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-tour-points li {
+  display: grid;
+  gap: 2px;
+  padding: 7px 12px;
+  border-left: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.app-tour-points strong {
+  font-size: calc(13.5px * var(--text-scale, 1));
+}
+.app-tour-points span {
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+.app-tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.app-tour-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+/* 0.78: each dot is a 24px target (WCAG 2.5.8); the padding around the drawn dot is still the button. */
+.app-tour-dots button {
+  width: 24px;
+  height: 24px;
+  padding: 8px;
+  border: 0;
+  border-radius: 999px;
+  background-clip: content-box;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  cursor: pointer;
+  transition:
+    width var(--nx-med) var(--nx-ease),
+    background-color var(--nx-fast) ease;
+}
+.app-tour-dots button:hover {
+  background: color-mix(in srgb, var(--text) 40%, transparent);
+}
+.app-tour-dots button[aria-selected='true'] {
+  width: 38px;
+  background: var(--accent);
+}
+.app-tour-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.app-tour-steps {
+  display: flex;
+  gap: 8px;
+}
+.app-tour-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.app-tour-nav .app-tour-skip {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.app-tour-nav .app-tour-skip:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}

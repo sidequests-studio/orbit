@@ -1,0 +1,232 @@
+/* 0.68 (Day 1): end-to-end encryption screens (E2eeScreens.tsx). */
+.e2ee-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+.e2ee-body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 24px 24px;
+}
+.e2ee-body .pin-form,
+.e2ee-body .settings-help {
+  margin: 0;
+}
+.e2ee-recovery-key,
+.e2ee-code {
+  display: block;
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: calc(15px * var(--text-scale, 1));
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  text-align: center;
+  user-select: all;
+  word-break: break-word;
+}
+.e2ee-code {
+  font-size: calc(26px * var(--text-scale, 1));
+  letter-spacing: 0.12em;
+}
+.e2ee-recovery-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: calc(14px * var(--text-scale, 1));
+  resize: none;
+}
+.e2ee-body .field {
+  display: grid;
+  gap: 6px;
+}
+.e2ee-body .field > span {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.e2ee-body .settings-row-actions,
+.e2ee-settings .settings-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.e2ee-body .settings-row-actions button,
+.e2ee-settings .settings-row-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.e2ee-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  justify-self: start;
+}
+.e2ee-tabs button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.e2ee-tabs button.active {
+  background: var(--accent);
+  color: var(--accent-on, #fff);
+}
+.e2ee-small {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.e2ee-warning {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--amber, #d97706) 14%, transparent);
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+.e2ee-warning svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--amber, #d97706);
+}
+.e2ee-people {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.e2ee-people li {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.e2ee-safety {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: calc(14px * var(--text-scale, 1));
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+.e2ee-status {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 10px;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 600;
+}
+.e2ee-status.ready svg {
+  color: var(--green, #16a34a);
+}
+.e2ee-status.locked svg,
+.e2ee-status.error svg {
+  color: var(--amber, #d97706);
+}
+.e2ee-settings {
+  display: grid;
+  gap: 8px;
+}
+.e2ee-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.e2ee-chip:hover,
+.e2ee-chip:focus-visible {
+  background: var(--surface);
+  color: var(--text);
+}
+.e2ee-chip.locked,
+.e2ee-chip.warn {
+  color: var(--amber, #d97706);
+}
+/* Messages this device can't open (locked, waiting for a key, or failed the check). */
+.markdown-body[data-sealed] {
+  color: var(--muted);
+  font-style: italic;
+}
+/* 0.68.1: files from encrypted chats, until they're opened on this device (SealedFiles.tsx). */
+.sealed-image {
+  position: relative;
+  max-width: min(330px, 100%);
+  max-height: 280px;
+  min-width: 96px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.sealed-image-thumb {
+  position: absolute;
+  inset: -12px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(10px);
+  opacity: 0.85;
+}
+.sealed-status {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  max-width: calc(100% - 16px);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.sealed-status button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+button.file-attachment.sealed-file {
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.file-attachment.sealed-file:disabled {
+  cursor: progress;
+}
+.file-attachment.sealed-file[data-locked] {
+  color: var(--muted);
+}
+.header-file-thumb:disabled {
+  cursor: default;
+}

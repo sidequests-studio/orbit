@@ -1,0 +1,5 @@
+allowBuilds:
+  electron-winstaller: true
+  esbuild: true
+  # 0.57: ships ready-built for Windows (prebuilds/win32-x64); nothing to compile.
+  uiohook-napi: false

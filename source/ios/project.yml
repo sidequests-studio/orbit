@@ -1,0 +1,81 @@
+# 0.80: Orbit for iPhone and iPad — a small app that opens the Orbit server in a web view (like the Android app),
+# built without signing on GitHub's Mac (.github/workflows/apple.yml) and signed by each person with their own free
+# Apple ID when they sideload it. XcodeGen turns this file into Orbit.xcodeproj:
+#   brew install xcodegen && xcodegen generate
+# The server's address is not in the project: scripts/fill-ios-server.cjs writes it into the built .ipa.
+name: Orbit
+options:
+  bundleIdPrefix: studio.sidequests
+  deploymentTarget:
+    # 0.80.3: Orbit's encryption needs X25519 and Ed25519 in the web view, which iOS has from 17.
+    iOS: '17.0'
+targets:
+  Orbit:
+    type: application
+    platform: iOS
+    sources:
+      - Orbit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: studio.sidequests.orbit
+        MARKETING_VERSION: '0.0.0'
+        CURRENT_PROJECT_VERSION: '0'
+        TARGETED_DEVICE_FAMILY: '1,2'
+        SWIFT_VERSION: '5.0'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Signed "ad hoc" for the simulator; the .ipa is built with CODE_SIGNING_ALLOWED=NO (each person signs it).
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: '-'
+    info:
+      path: Orbit/Info.plist
+      properties:
+        CFBundleDisplayName: Orbit
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: true
+        # 0.82.1 (feedback: "When I leave the app it mutes"): a call keeps playing with Orbit in the background.
+        UIBackgroundModes:
+          - audio
+        NSCameraUsageDescription: Orbit uses the camera for video calls and for photos you send.
+        NSMicrophoneUsageDescription: Orbit uses the microphone for voice chats, calls and voice messages.
+        NSPhotoLibraryUsageDescription: Orbit opens your photos when you choose one to send.
+        NSPhotoLibraryAddUsageDescription: Orbit saves the pictures you download to your photos.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  # 0.80: the real app in the simulator, tapped and typed like a person (OrbitUITests/OrbitUITests.swift).
+  OrbitUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - OrbitUITests
+    dependencies:
+      - target: Orbit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: studio.sidequests.orbit.uitests
+        GENERATE_INFOPLIST_FILE: 'YES'
+        SWIFT_VERSION: '5.0'
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: '-'
+schemes:
+  Orbit:
+    build:
+      targets:
+        Orbit: all
+        OrbitUITests: [test]
+    test:
+      targets:
+        - OrbitUITests

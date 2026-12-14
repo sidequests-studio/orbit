@@ -1,0 +1,1930 @@
+/*
+  Calls: the call view (tiles, spotlight, controls, fullscreen), the sidebar voice panel,
+  the in-app screen picker, call menus, voice presence and call entries in conversations.
+  Imported after skin.css; uses its tokens and motion. Animations never use !important,
+  so "Reduce motion" and the system preference still switch them off.
+*/
+
+/* ───────────────────────── Call view ───────────────────────── */
+
+.call-view {
+  position: relative;
+  container: call-view / inline-size;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  margin: 8px 10px 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--nx-radius);
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+    color-mix(in srgb, var(--bg) 70%, var(--surface));
+  box-shadow: var(--nx-shadow);
+  animation: nx-drop var(--nx-slow) var(--nx-ease) backwards;
+}
+/* The view-switch animation must not replay on the call while you move between conversations. */
+.workspace-main[data-nx-swap] > .call-view {
+  animation: nx-drop var(--nx-slow) var(--nx-ease) backwards;
+}
+.call-view[data-layout='docked'] {
+  min-height: 230px;
+}
+.call-view[data-layout='stage'] {
+  flex: 1;
+  margin-bottom: 10px;
+}
+.call-view[data-fullscreen='true'] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+}
+/* 0.82.1: fullscreen within the page (iPhones), under dialogs (20) so a recording request still shows. */
+.call-view[data-in-page='true'] {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  height: var(--orbit-viewport-height, 100dvh);
+}
+.call-view[data-idle='true'] {
+  cursor: none;
+}
+
+.call-view-head {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 0;
+  transition: opacity var(--nx-med) ease;
+}
+.call-view-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.call-view-title {
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--nx-font-display);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-view .call-summary {
+  flex: none;
+  margin: 0;
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+.call-view .call-summary strong {
+  font-weight: 600;
+}
+.call-recording {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.call-recording-notices {
+  display: contents;
+}
+.call-rec-chip,
+.call-rec-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+.call-rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: nx-blink 1.4s ease-in-out infinite;
+}
+.call-rec-stop {
+  cursor: pointer;
+  transition:
+    background-color var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-ease);
+}
+.call-rec-stop:hover {
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
+  translate: 0 -1px;
+}
+
+/* ───────────────────────── Tiles ───────────────────────── */
+
+.call-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 10px 14px;
+}
+/* Every tile gets its exact box from CallView (grid, or spotlight + strip) and glides between them. */
+.call-tiles {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.call-view .call-tile.video-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 260px;
+  min-width: 0;
+  height: 146px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 82%, #000);
+  cursor: pointer;
+  container-type: size;
+  box-shadow: 0 0 0 1px var(--line);
+  transition:
+    width var(--nx-slow) var(--nx-ease),
+    height var(--nx-slow) var(--nx-ease),
+    translate var(--nx-slow) var(--nx-ease),
+    box-shadow var(--nx-med) ease;
+  animation: nx-pop var(--nx-slow) var(--nx-spring) backwards;
+}
+.call-view[data-resizing='true'] .call-tile.video-tile {
+  transition: box-shadow var(--nx-med) ease;
+}
+.call-view .call-tile.video-tile:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.call-view[data-fullscreen='true'] .call-tile.video-tile {
+  box-shadow: none;
+}
+/* Speaking: an outline on the tile and a ring around the avatar. */
+.call-tile::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0 transparent;
+  content: '';
+  pointer-events: none;
+  transition: box-shadow var(--nx-fast) ease;
+}
+.call-tile[data-speaking='true']::after {
+  box-shadow: inset 0 0 0 2.5px var(--green);
+}
+
+/* The old tile rules position every span; reset them inside call tiles. */
+.call-view .call-tile span {
+  position: static;
+  font-size: inherit;
+  text-shadow: none;
+}
+.call-tile video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  opacity: 0;
+  transition: opacity var(--nx-med) ease;
+}
+.call-tile[data-video='true'] video {
+  opacity: 1;
+}
+.call-tile[data-kind='screen'] video {
+  object-fit: contain;
+}
+.call-tile video.mirrored {
+  scale: -1 1;
+}
+.call-tiles[data-mode='focus'] .call-tile[data-focused='true'][data-kind='media'] video {
+  object-fit: contain;
+}
+
+.call-tile-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.call-tile-backdrop {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  object-fit: cover;
+  opacity: 0.32;
+  filter: blur(28px) saturate(1.3);
+  pointer-events: none;
+}
+.call-tile-avatar-ring {
+  --avatar: clamp(34px, 40cqh, 112px);
+  position: relative;
+  padding: 4px;
+  border-radius: 38%;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    box-shadow var(--nx-fast) ease,
+    scale var(--nx-med) var(--nx-spring);
+}
+.call-tile[data-speaking='true'] .call-tile-avatar-ring {
+  box-shadow:
+    0 0 0 3px var(--green),
+    0 0 26px 4px color-mix(in srgb, var(--green) 40%, transparent);
+  scale: 1.04;
+  animation: call-speak 1.3s ease-in-out infinite;
+}
+.call-view .call-tile-avatar.avatar {
+  display: grid;
+  place-items: center;
+  width: var(--avatar);
+  height: var(--avatar);
+  overflow: hidden;
+  border-radius: 34%;
+  font-family: var(--nx-font-display);
+  font-size: calc(var(--avatar) * 0.36);
+  font-weight: 600;
+}
+.call-tile-avatar:empty::before {
+  content: attr(data-initials);
+}
+.call-tile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.call-view .call-tile-waiting::before {
+  color: color-mix(in srgb, #fff 70%, transparent);
+  font-size: calc(12px * var(--text-scale, 1));
+  content: attr(data-text);
+}
+
+.call-view .call-tile .call-tile-name {
+  position: absolute;
+  bottom: 9px;
+  left: 9px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 18px);
+  padding: 4px 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #000000a6;
+  color: #fff;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+}
+.call-tile-name svg {
+  flex: none;
+  color: #ff8a9a;
+}
+.call-tile-name svg.lucide-monitor-up {
+  color: #fff;
+}
+
+.call-tile-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    opacity var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-ease);
+}
+.call-tile:hover .call-tile-actions,
+.call-tile:focus-within .call-tile-actions {
+  opacity: 1;
+  translate: 0 0;
+}
+.call-view .call-tile-actions .icon-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #000000a6;
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+.call-view .call-tile-actions .icon-button:hover {
+  background: #000000d0;
+}
+/* Small strip tiles: just the picture and the name. */
+@container (max-height: 100px) {
+  .call-tile-actions,
+  .call-tile-waiting {
+    display: none;
+  }
+  .call-view .call-tile .call-tile-name {
+    bottom: 5px;
+    left: 5px;
+    padding: 2px 7px;
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+}
+
+/* ───────────────────────── Controls ───────────────────────── */
+
+.call-bottom {
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 14px 12px;
+  transition: opacity var(--nx-med) ease;
+}
+.call-notes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  text-align: center;
+}
+.call-notes:empty {
+  display: none;
+}
+.call-notes p {
+  margin: 0;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.call-view .call-error {
+  color: var(--danger);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.call-view .call-screen-audio-note {
+  color: var(--amber);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.call-note {
+  color: var(--muted);
+}
+.call-note-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.call-view .call-controls {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  box-shadow: var(--nx-shadow);
+  backdrop-filter: blur(18px);
+  animation: nx-rise var(--nx-slow) var(--nx-ease) 0.05s backwards;
+}
+.call-view .call-controls .icon-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  font-size: 0;
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-spring),
+    scale var(--nx-fast) ease;
+}
+.call-view .call-controls .call-control {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.call-view .call-controls .call-control:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  translate: 0 -2px;
+}
+.call-view .call-controls .icon-button:active:not(:disabled) {
+  scale: 0.94;
+}
+.call-view .call-controls .call-control.control-off {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: var(--danger);
+}
+.call-view .call-controls .call-control.control-off:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 30%, transparent);
+}
+.call-view .call-controls .call-control.active {
+  background: var(--nx-grad);
+  color: var(--accent-on);
+}
+/* 0.74.1 (feedback: "when its speaker the speaker icon should turn white"). */
+.call-view .call-controls .call-control.speaker-on,
+.call-view .call-controls .call-control.speaker-on:hover:not(:disabled) {
+  background: #fff;
+  color: #0a0b0d;
+}
+.call-view .call-controls .call-control.recording {
+  color: var(--danger);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 50%, transparent);
+}
+.call-view .call-controls .call-control.leave-call {
+  width: 62px;
+  border-radius: 999px;
+  background: #e0425c;
+  color: #fff;
+}
+.call-view .call-controls .call-control.leave-call:hover {
+  background: #f04e69;
+}
+.call-view .call-controls .icon-button:disabled {
+  opacity: 0.45;
+}
+
+/* Fullscreen: header and controls float over the picture and fade when idle. */
+.call-view[data-fullscreen='true'] .call-view-head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: 14px 18px 30px;
+  background: linear-gradient(#000000b0, transparent);
+  color: #fff;
+}
+.call-view[data-fullscreen='true'] .call-bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 30px 18px 18px;
+  background: linear-gradient(transparent, #000000b0);
+}
+.call-view[data-fullscreen='true'] .call-stage {
+  padding: 0;
+}
+.call-view[data-idle='true'] .call-view-head,
+.call-view[data-idle='true'] .call-bottom {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Docked: drag the bottom edge to make the call taller or shorter. */
+.call-resize-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  height: 10px;
+  cursor: row-resize;
+  touch-action: none;
+}
+.call-resize-grip::after {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  content: '';
+  translate: -50% 0;
+  transition:
+    background-color var(--nx-fast) ease,
+    width var(--nx-med) var(--nx-ease);
+}
+.call-resize-grip:hover::after,
+.call-resize-grip:focus-visible::after {
+  width: 70px;
+  background: var(--accent);
+}
+.call-resize-grip:focus-visible {
+  outline: 0;
+}
+
+.call-stats-dialog.modal-content {
+  width: min(620px, calc(100vw - 32px));
+}
+.call-stats-dialog .call-stats {
+  margin: 0 24px 24px !important;
+}
+
+@keyframes call-speak {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--green),
+      0 0 34px 8px color-mix(in srgb, var(--green) 28%, transparent);
+  }
+}
+
+/* ───────────────────────── Sidebar voice panel ───────────────────────── */
+
+.sidebar-bottom .voice-status.voice-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--green) 26%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--green) 7%, transparent);
+  color: var(--text);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.sidebar-bottom .voice-status.voice-panel.reconnecting {
+  border-color: color-mix(in srgb, var(--amber) 30%, transparent);
+  background: color-mix(in srgb, var(--amber) 8%, transparent);
+}
+.voice-panel-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.voice-panel[data-speaking='true'] .live-dot {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--green) 30%, transparent),
+    0 0 12px var(--green);
+}
+.voice-panel-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.voice-panel-text strong {
+  color: var(--green);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 650;
+}
+.voice-panel.reconnecting .voice-panel-text strong {
+  color: var(--amber);
+}
+.voice-status.voice-panel button {
+  margin: 0;
+}
+.voice-status.voice-panel .voice-panel-title {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.voice-status.voice-panel .voice-panel-title:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.voice-status.voice-panel .voice-panel-leave {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--danger);
+}
+.voice-status.voice-panel .voice-panel-leave:hover {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+.voice-panel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.voice-status.voice-panel .voice-panel-actions .icon-button {
+  width: 100%;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.voice-status.voice-panel .voice-panel-actions .icon-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.voice-status.voice-panel .voice-panel-actions .icon-button.active {
+  background: var(--nx-tint-strong);
+  color: var(--accent);
+}
+
+/* Push-to-talk held: the microphone button glows. */
+.user-panel .icon-button.ptt-transmitting {
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+  color: var(--green);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--green) 40%, transparent);
+}
+
+/* ───────────────────────── Voice presence ───────────────────────── */
+
+.voice-members {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 4px;
+  padding: 0 0 0 26px;
+  list-style: none;
+}
+.voice-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  text-align: left;
+  cursor: pointer;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease;
+}
+.voice-member:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.voice-member-avatar {
+  display: grid;
+  flex: none;
+  border-radius: 34%;
+  transition: box-shadow var(--nx-fast) ease;
+}
+.voice-member-avatar .avatar-small {
+  width: 22px;
+  height: 22px;
+  font-size: calc(9.5px * var(--text-scale, 1));
+}
+.voice-member.speaking .voice-member-avatar {
+  box-shadow:
+    0 0 0 2px var(--sidebar),
+    0 0 0 4px var(--green);
+}
+.voice-member.speaking {
+  color: var(--text);
+}
+.voice-member-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voice-member-badges {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.voice-member-badges .voice-off {
+  color: var(--danger);
+}
+.voice-live-badge {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #e0425c;
+  color: #fff;
+  font-size: calc(9.5px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.nav-row .row-state-icon.in-call {
+  color: var(--green);
+}
+.nav-row .row-state-icon.in-call.joined {
+  animation: nx-blink 2s ease-in-out infinite;
+}
+
+.voice-lobby-members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 560px;
+  margin: 4px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.voice-lobby-members li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 92px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  animation: nx-pop var(--nx-slow) var(--nx-spring) backwards;
+}
+.voice-lobby-members li > span:not(.avatar):not(.voice-member-badges) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A call is going on in this conversation and you are not in it. */
+.call-in-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 10px 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--green) 32%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+  animation: nx-drop var(--nx-slow) var(--nx-spring) backwards;
+}
+.call-in-progress-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--green) 20%, transparent);
+  color: var(--green);
+  animation: nx-ping 2.2s ease-out infinite;
+}
+.call-in-progress-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.call-in-progress-copy strong {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.call-in-progress-copy span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-in-progress-avatars {
+  display: flex;
+  flex: none;
+}
+.call-in-progress-avatars .avatar {
+  margin-left: -6px;
+  box-shadow: 0 0 0 2px var(--main);
+}
+.call-in-progress .primary-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ───────────────────────── Call entries in conversations ───────────────────────── */
+
+/* Padding, not margins: the message list measures items without their outer margins. */
+.message-block:has(> .call-event-row) {
+  padding: 6px 0;
+}
+.call-event-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  animation: nx-msg-in var(--nx-med) var(--nx-ease) backwards;
+}
+.call-event-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+}
+.call-event-row.missed .call-event-icon {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+.call-event-row.ongoing .call-event-icon {
+  animation: nx-ping 2.2s ease-out infinite;
+}
+.call-event-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+.call-event-row.missed .call-event-text {
+  color: var(--danger);
+}
+.call-event-timer {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.call-event-time {
+  flex: none;
+  color: var(--muted);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+.call-event-join {
+  flex: none;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 650;
+  cursor: pointer;
+}
+.call-event-join:hover {
+  filter: brightness(1.06);
+  translate: 0 -1px;
+}
+
+/* ───────────────────────── Menus ───────────────────────── */
+
+.context-menu-heading {
+  overflow: hidden;
+  padding: 6px 10px 4px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.context-menu-check[aria-checked='true'] .context-menu-icon {
+  color: var(--accent);
+}
+.context-menu-slider {
+  padding: 6px 10px 9px;
+}
+.context-menu-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.context-menu-slider-head output {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+.context-menu-slider input[type='range'] {
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--fill, 50%),
+    color-mix(in srgb, var(--text) 16%, transparent) var(--fill, 50%)
+  );
+  outline: 0;
+  appearance: none;
+  cursor: pointer;
+}
+.context-menu-slider input[type='range']::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px #0008;
+  appearance: none;
+  transition: scale var(--nx-fast) ease;
+}
+.context-menu-slider input[type='range']:hover::-webkit-slider-thumb,
+.context-menu-slider input[type='range']:focus-visible::-webkit-slider-thumb {
+  scale: 1.18;
+}
+.context-menu-slider input[type='range']:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* ───────────────────────── Screen picker ───────────────────────── */
+
+.screen-picker.modal-content {
+  width: min(780px, calc(100vw - 32px));
+}
+.screen-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 24px 22px;
+}
+.screen-picker-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.screen-picker-tabs > button[role='tab'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--nx-fast) ease,
+    color var(--nx-fast) ease;
+}
+.screen-picker-tabs > button[role='tab']:hover {
+  color: var(--text);
+}
+.screen-picker-tabs > button[role='tab'].active {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--nx-tint);
+  color: var(--text);
+}
+.screen-picker-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  font-size: calc(11px * var(--text-scale, 1));
+  text-align: center;
+}
+.screen-picker-refresh {
+  margin-left: auto;
+}
+.screen-picker-refresh:hover svg {
+  rotate: 180deg;
+  transition: rotate var(--nx-slow) var(--nx-ease);
+}
+.screen-picker-panel {
+  min-height: 230px;
+  max-height: 46vh;
+  margin: 0 -6px;
+  padding: 6px;
+  overflow: auto;
+}
+.screen-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 12px;
+}
+.screen-source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+  transition:
+    border-color var(--nx-fast) ease,
+    background-color var(--nx-fast) ease,
+    box-shadow var(--nx-fast) ease,
+    translate var(--nx-med) var(--nx-spring);
+}
+.screen-source:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  translate: 0 -2px;
+}
+.screen-source[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--nx-tint);
+  box-shadow: 0 0 0 3px var(--nx-tint);
+}
+.screen-source:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.screen-source-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+  color: var(--muted);
+}
+.screen-source-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.screen-source-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 2px 2px;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.screen-source-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screen-source-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.screen-source.skeleton {
+  height: 158px;
+  background:
+    linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in srgb, var(--text) 7%, transparent) 50%,
+        transparent 70%
+      )
+      0 0 / 220% 100%,
+    color-mix(in srgb, var(--text) 4%, transparent);
+  cursor: default;
+  animation: call-shimmer 1.3s linear infinite;
+}
+@keyframes call-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+.screen-picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 210px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  text-align: center;
+}
+.screen-picker-quality {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.screen-picker-quality legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.screen-picker-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.screen-preset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color var(--nx-fast) ease,
+    background-color var(--nx-fast) ease;
+}
+.screen-preset:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.screen-preset.active {
+  border-color: var(--accent);
+  background: var(--nx-tint);
+}
+.screen-preset:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.screen-preset input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.screen-preset strong {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.screen-preset small {
+  color: var(--muted);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+.screen-picker-audio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: calc(13px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.screen-picker-audio input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.screen-picker-audio small {
+  display: block;
+  color: var(--muted);
+  font-size: calc(11.5px * var(--text-scale, 1));
+}
+.screen-picker-switch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  transition: background-color var(--nx-fast) ease;
+}
+.screen-picker-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transition: translate var(--nx-med) var(--nx-spring);
+}
+.screen-picker-audio input:checked + .screen-picker-switch {
+  background: var(--accent);
+}
+.screen-picker-audio input:checked + .screen-picker-switch::after {
+  translate: 15px 0;
+}
+.screen-picker-audio input:focus-visible + .screen-picker-switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.screen-picker-actions {
+  margin-top: 4px;
+}
+
+/* Narrow calls (small window, side panels open): smaller controls that still fit. */
+@container call-view (max-width: 470px) {
+  .call-view .call-controls {
+    gap: 4px;
+    padding: 5px;
+  }
+  .call-view .call-controls .call-control {
+    width: 38px;
+    height: 38px;
+  }
+  .call-view .call-controls .call-control svg {
+    width: 18px;
+    height: 18px;
+  }
+  .call-view .call-controls .call-control.leave-call {
+    width: 48px;
+  }
+  .call-view-heading {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+@media (max-width: 700px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  .screen-picker-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 0.40: who has your screen share open. */
+.call-view .call-tile .call-tile-watchers {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: calc(11.5px * var(--text-scale, 1));
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+.call-view .call-tile .call-tile-watchers[data-count='0'] {
+  color: rgb(255 255 255 / 0.7);
+  font-weight: 500;
+}
+
+/* ---------- 0.50: speaking outline in the picture's shape and the theme colour ---------- */
+.call-tile[data-speaking='true']::after {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+}
+.call-tile-avatar-ring {
+  position: relative;
+}
+.call-tile-avatar-ring > .call-tile-avatar {
+  position: relative;
+  z-index: 1;
+}
+.call-tile-avatar-ring::before {
+  position: absolute;
+  inset: -7px;
+  z-index: 0;
+  border-radius: 38%;
+  background: var(--accent);
+  content: '';
+  opacity: 0;
+  scale: 0.94;
+  transition:
+    opacity 0.12s ease,
+    scale 0.18s var(--nx-spring);
+}
+.call-tile[data-speaking='true'] .call-tile-avatar-ring {
+  box-shadow: none;
+  animation: none;
+  scale: 1.03;
+}
+.call-tile[data-speaking='true'] .call-tile-avatar-ring::before {
+  opacity: 1;
+  scale: 1;
+  animation: call-speak-glow 1.3s ease-in-out infinite;
+}
+@keyframes call-speak-glow {
+  50% {
+    opacity: 0.7;
+    scale: 1.04;
+  }
+}
+.call-tile-avatar-ring[data-shape='circle']::before {
+  border-radius: 50%;
+}
+.call-tile-avatar-ring[data-shape='square']::before {
+  border-radius: 14%;
+}
+.voice-member.speaking .voice-member-avatar {
+  box-shadow:
+    0 0 0 2px var(--sidebar),
+    0 0 0 4px var(--accent);
+}
+.call-tile-avatar-ring[data-shape='hexagon']::before {
+  border-radius: 0;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+}
+.call-tile-avatar-ring[data-shape='diamond']::before {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.call-tile-avatar-ring[data-shape='shield']::before {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 98% 14%, 96% 58%, 50% 100%, 4% 58%, 2% 14%);
+}
+.call-tile-avatar-ring[data-shape='star']::before {
+  border-radius: 0;
+  clip-path: polygon(
+    50% 2%,
+    61.5% 35%,
+    97% 36%,
+    68.5% 57.5%,
+    79% 92%,
+    50% 71.5%,
+    21% 92%,
+    31.5% 57.5%,
+    3% 36%,
+    38.5% 35%
+  );
+}
+.call-tile-avatar-ring[data-shape='heart']::before {
+  border-radius: 0;
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2093C20%2073%202%2053%202%2031%202%2014%2014%204%2028%204c10%200%2018%206%2022%2014C54%2010%2062%204%2072%204c14%200%2026%2010%2026%2027%200%2022-18%2042-48%2062z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2093C20%2073%202%2053%202%2031%202%2014%2014%204%2028%204c10%200%2018%206%2022%2014C54%2010%2062%204%2072%204c14%200%2026%2010%2026%2027%200%2022-18%2042-48%2062z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+}
+.call-tile-avatar-ring[data-shape='flower']::before {
+  border-radius: 0;
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2734%27%2F%3E%3Ccircle%20cx%3D%2782.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2782.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2718.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2718.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2734%27%2F%3E%3Ccircle%20cx%3D%2782.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2782.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2772.6%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2718.0%27%20cy%3D%2750.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2727.4%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2750.0%27%20cy%3D%2718.0%27%20r%3D%2718%27%2F%3E%3Ccircle%20cx%3D%2772.6%27%20cy%3D%2727.4%27%20r%3D%2718%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+}
+.call-tile-avatar-ring[data-shape='blob']::before {
+  border-radius: 0;
+  -webkit-mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M54%204C78%206%2097%2024%2095%2050%2093%2077%2074%2097%2047%2096%2021%2095%204%2076%205%2050%206%2024%2028%202%2054%204z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M54%204C78%206%2097%2024%2095%2050%2093%2077%2074%2097%2047%2096%2021%2095%204%2076%205%2050%206%2024%2028%202%2054%204z%27%2F%3E%3C%2Fsvg%3E')
+    center / 100% 100% no-repeat;
+}
+
+/* ---------- 0.50: the "Connected" panel — centred text and a mute button that shows its state ---------- */
+.voice-panel-main {
+  min-height: 34px;
+}
+.voice-panel-main .live-dot {
+  flex: none;
+  align-self: center;
+}
+.voice-panel-text {
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.25;
+}
+.voice-panel-actions {
+  grid-template-columns: repeat(3, 1fr);
+}
+.voice-status.voice-panel .voice-panel-actions .icon-button.control-off {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+.voice-status.voice-panel .voice-panel-actions .icon-button.control-off:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 26%, transparent);
+}
+
+/* ---------- 0.57: someone else's screen stays blurred until you press Watch screen ---------- */
+.call-view .call-tile[data-blurred='true'] video {
+  filter: blur(26px) brightness(0.55);
+  transform: scale(1.12);
+}
+.call-tile-watch {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.call-tile-watch-button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+.call-tile-watch-button:hover {
+  filter: brightness(1.08);
+}
+.call-tile-watch-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* The call buttons are icon-only (font-size 0); this one also says what it does. */
+.call-view .call-controls .call-control.leave-call.stop-watching {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding: 0 16px;
+  gap: 8px;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* ---------- 0.57 (#3): whispers ---------- */
+.call-view .call-whisper {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--accent);
+}
+.call-view .call-whisper.incoming {
+  color: var(--text);
+}
+/* 0.62 (#11): the call's own chat, over the right side of the call. */
+.call-chat {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: min(300px, 45%);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--nx-shadow);
+  overflow: hidden;
+}
+.call-chat header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.call-chat header small {
+  flex: 1;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.call-chat ol {
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: calc(13px * var(--text-scale, 1));
+  overflow-wrap: anywhere;
+}
+.call-chat li[data-mine] b {
+  color: var(--accent);
+}
+.call-chat form {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.call-chat input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+/* 0.62 (#1): the video everyone in the call watches. */
+.watch-together {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 8px;
+  width: min(640px, 60%);
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--nx-shadow);
+}
+.watch-together figcaption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: #fff;
+  background: #000a;
+}
+.watch-together figcaption span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.watch-together video {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+}
+/* 0.62.1: a YouTube video, 16:9. */
+.watch-together iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 50vh;
+  border: 0;
+}
+/* 0.81.1 (security): a video file on another site waits for this viewer's click. */
+.watch-together-load {
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 50vh;
+  border: 0;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+}
+/* 0.63.2 (report 2): the bar moves the video; full screen fills the screen with it. */
+.watch-together figcaption {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.watch-together:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+.watch-together:fullscreen figcaption {
+  cursor: default;
+}
+.watch-together:fullscreen :is(video, iframe) {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+}
+/* 0.62 (#19): the call in its own window fills it. 0.63.2 (report 2): `.app-shell` too — the window's frame is an
+   .app-shell, and the main window's grid (skin.css) squeezed the call into a 2 px column: an empty window. */
+.app-shell.popout-call {
+  height: 100vh;
+  display: flex;
+  padding: 0;
+  background: var(--main);
+}
+.popout-call > .call-view {
+  flex: 1;
+  /* Stretched to the window less its margins (100 % plus the margins cut the controls' bottom off). */
+  margin: 8px;
+}
+/* 0.62 (#10): who's talking, over games. The window itself is see-through. */
+.popout-overlay {
+  background: transparent !important;
+}
+/* 0.65.2: one rule each — as a list they were joined into one :is() that every element on the page was checked
+   against, on every style change. */
+html:has(.popout-overlay) {
+  background: transparent !important;
+}
+body:has(.popout-overlay) {
+  background: transparent !important;
+}
+/* 0.62.3 (report 5): the small windows aren't the app's page — no 760 px minimum, so no scroll bars. */
+.app-shell.popout-overlay,
+.app-shell.popout-call {
+  min-width: 0;
+}
+/* 0.63.2 (report 2): in the middle of the left side (the window is placed there), not at the top. */
+.app-shell.popout-overlay {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+  padding: 0;
+  overflow: hidden;
+}
+/* 0.63.2 (report 2): the app's two soft background lights showed as a glowing box over the game. */
+.app-shell.popout-overlay::before,
+.app-shell.popout-overlay::after {
+  display: none;
+}
+html:has(.popout-overlay) {
+  overflow: hidden !important;
+}
+body:has(.popout-overlay) {
+  overflow: hidden !important;
+}
+/* 0.67.3 (report 4): the list hugs the side of its window that is against the screen's edge. */
+.talk-overlay-place {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.talk-overlay-place[data-v='start'] {
+  justify-content: flex-start;
+}
+.talk-overlay-place[data-v='end'] {
+  justify-content: flex-end;
+}
+.talk-overlay-place[data-h='center'] {
+  align-items: center;
+}
+.talk-overlay-place[data-h='center'] > ul {
+  justify-items: center;
+}
+.talk-overlay-place[data-h='end'] {
+  align-items: flex-end;
+}
+.talk-overlay-place[data-h='end'] > ul {
+  justify-items: end;
+}
+/* Settings: a small picture of the screen; the box on it is the overlay (drag it, or pick a place). */
+.overlay-place {
+  display: grid;
+  gap: 8px;
+}
+.overlay-place-screen {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b6e8f, #7a4b2a 60%, #2c3b22);
+  touch-action: none;
+}
+.overlay-place-box {
+  position: absolute;
+  width: 18%;
+  height: 36%;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  background: #000a;
+  cursor: grab;
+  transition:
+    left 160ms ease,
+    top 160ms ease;
+}
+.overlay-place-box[data-dragging] {
+  cursor: grabbing;
+  transition: none;
+}
+.overlay-place-box:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.overlay-place[data-off] .overlay-place-screen {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.overlay-place-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.overlay-place-presets button {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.overlay-place-presets button[aria-pressed='true'] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+}
+.overlay-place-presets button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay-place-box {
+    transition: none;
+  }
+}
+/* What people write, under the names: 5 s, then it fades (the line goes after 6 s, OVERLAY_LINE_MS). */
+.talk-overlay-chat {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0 6px 6px;
+  list-style: none;
+}
+.talk-overlay-chat li {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #000b;
+  color: #fff;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: talk-overlay-line 6s linear forwards;
+}
+.talk-overlay-chat strong {
+  color: var(--green);
+}
+@keyframes talk-overlay-line {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  83% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.talk-overlay {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.talk-overlay li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: #000b;
+  color: #fff;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 600;
+  opacity: 0.75;
+}
+.talk-overlay li[data-speaking] {
+  opacity: 1;
+}
+/* 0.63.2 (report 2): only the picture lights up while that person talks, not the whole name card. */
+.talk-overlay li[data-speaking] .avatar {
+  box-shadow: 0 0 0 2px var(--green), 0 0 10px 1px color-mix(in srgb, var(--green) 70%, transparent);
+}
+.talk-overlay li {
+  transition: opacity 120ms ease;
+}
+.talk-overlay li .avatar {
+  transition: box-shadow 120ms ease;
+}
+.overlay-settings {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.overlay-settings legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+/* A game-like backdrop, so the see-through look shows. */
+.overlay-preview {
+  padding: 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b6e8f, #7a4b2a 60%, #2c3b22);
+}
+.overlay-preview[data-off] {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.talk-overlay .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: calc(10px * var(--text-scale, 1));
+}
+.talk-overlay span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 0.62.1 (report 7): the small call window while you look at another chat or server. */
+.mini-call {
+  position: fixed;
+  z-index: 40;
+  width: 300px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0c0d10;
+  color: #fff;
+  box-shadow: 0 18px 50px -12px #000c, 0 0 0 1px #ffffff14;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.mini-call:active {
+  cursor: grabbing;
+}
+.mini-call-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 35%, #23262f, #0c0d10 70%);
+}
+.mini-call-stage {
+  /* 0.82.1: stays 16:9 — a phone's upright camera made it as tall as the screen. */
+  overflow: hidden;
+}
+.mini-call-stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.mini-call-title {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  max-width: calc(100% - 16px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #000a;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini-call-people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 24px 10px 10px;
+  list-style: none;
+}
+.mini-call-people .avatar {
+  width: 40px;
+  height: 40px;
+  transition: box-shadow 120ms ease;
+}
+.mini-call-people li[data-speaking] .avatar {
+  box-shadow: 0 0 0 3px var(--green);
+}
+.mini-call-controls {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  background: #15171c;
+}
+.mini-call-controls button {
+  color: #fff;
+}
+.mini-call-controls button[data-off] {
+  color: var(--red, #f04747);
+}
+.mini-call-controls .mini-call-leave {
+  background: var(--red, #f04747);
+  color: #fff;
+}
+.mini-call:fullscreen {
+  width: 100%;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mini-call:fullscreen .mini-call-stage {
+  flex: 1;
+  aspect-ratio: auto;
+}

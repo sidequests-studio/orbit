@@ -1,0 +1,112 @@
+/* 0.81 (release): "(edited)" as a button, the edit history list, and Message requests. */
+.edited-history-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: calc(10px * var(--text-scale, 1));
+  color: var(--muted);
+  cursor: pointer;
+}
+.edited-history-button:hover,
+.edited-history-button:focus-visible {
+  text-decoration: underline;
+}
+.edit-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.edit-history-list time {
+  font-size: 12px;
+  color: var(--muted);
+}
+.edit-history-body,
+.edit-history-locked {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.edit-history-locked {
+  color: var(--muted);
+  font-style: italic;
+}
+.message-requests-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.message-requests-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.message-request-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 4px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.message-request-open:hover {
+  background: var(--hover, rgba(127, 127, 127, 0.12));
+}
+.message-request-open span {
+  display: grid;
+  min-width: 0;
+}
+.message-request-open small {
+  color: var(--muted);
+}
+.message-request-actions {
+  display: flex;
+  gap: 6px;
+}
+.privacy-requests {
+  border: 0;
+  padding: 0;
+  margin: 18px 0 0;
+}
+.privacy-requests legend {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.message-request-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 10px 16px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.message-request-bar p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+/* Modal leaves body padding to each dialog (like the screen picker's 0 24px 22px). */
+.message-requests-dialog > :not(.modal-head),
+.edit-history-dialog > :not(.modal-head) {
+  margin-inline: 24px;
+}
+.message-requests-dialog > :last-child,
+.edit-history-dialog > :last-child {
+  margin-bottom: 22px;
+}

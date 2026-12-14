@@ -1,0 +1,49 @@
+// 0.74.0: Orbit's Android app. scripts/build-android-app.cjs passes the online server, the version and the Firebase
+// values (from D:\orbit-android\google-services.json) — none of them are kept in the project.
+plugins {
+    id 'com.android.application'
+}
+
+def property = { String name, String fallback -> providers.gradleProperty(name).getOrElse(fallback) }
+def origin = property('orbitOrigin', 'https://orbit.invalid')
+
+android {
+    namespace 'studio.sidequests.orbit'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'studio.sidequests.orbit'
+        minSdk 26
+        targetSdk 36
+        versionCode Integer.parseInt(property('orbitVersionCode', '1'))
+        versionName property('orbitVersionName', 'dev')
+        buildConfigField 'String', 'ORIGIN', "\"${origin}\""
+        // Invite links (https://<server>/invite/…) open in the app; the server's assetlinks.json vouches for it.
+        manifestPlaceholders = [orbitHost: new URI(origin).host]
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    sourceSets {
+        // The Firebase values, written by the build script into the build folder (an empty folder without them).
+        main.res.srcDirs += property('orbitFirebaseRes', 'src/firebase-none')
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.17.0'
+    implementation 'androidx.webkit:webkit:1.18.0'
+    implementation 'com.google.firebase:firebase-messaging:26.0.2'
+}

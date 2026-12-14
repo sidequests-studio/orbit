@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 0.70: added to a phone's home screen, Orbit opens like an app. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/orbit-180.png" />
+    <meta name="apple-mobile-web-app-title" content="Orbit" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Orbit</title>
+    <!-- 0.70.3: the first frame while Orbit's code loads (React replaces it): the logo, fading in where Android's
+         splash screen showed it, instead of an empty screen. -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #07080a;
+      }
+      .orbit-opening {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        animation: orbit-opening-in 0.5s ease-out backwards;
+      }
+      @keyframes orbit-opening-in {
+        from {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .orbit-opening {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="orbit-opening" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="150" height="150">
+          <g transform="translate(50 50) rotate(-22)">
+            <path
+              d="M -44 0 A 44 14 0 0 1 44 0"
+              fill="none"
+              stroke="#2bd9a8"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+          </g>
+          <circle cx="50" cy="50" r="22" fill="#c4f24a" />
+          <g transform="translate(50 50) rotate(-22)">
+            <path
+              d="M 44 0 A 44 14 0 0 1 -44 0"
+              fill="none"
+              stroke="#2bd9a8"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+            <circle cx="36" cy="8" r="7" fill="#f3f4f6" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <script type="module" src="/client/main.tsx"></script>
+  </body>
+</html>

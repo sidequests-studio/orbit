@@ -1,0 +1,114 @@
+/* 0.73 (Day 2 item 11, the welcome for new people): the first steps, an invite link's banner, Switch account. */
+.get-started .get-started-steps {
+  display: grid;
+  gap: 8px;
+  width: min(480px, 100%);
+  margin: 16px 0 4px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.get-started-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.get-started-steps li[data-done] {
+  opacity: 0.72;
+}
+.get-started-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nx-tint-strong);
+  color: var(--accent);
+}
+.get-started-steps li[data-done] .get-started-mark {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.get-started-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.get-started-text small {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  line-height: 1.35;
+}
+.get-started-done {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 600;
+}
+.get-started-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.invite-banner {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  text-align: left;
+}
+.invite-banner-server {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.invite-banner-server > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.invite-banner-server strong {
+  overflow: hidden;
+  font-size: calc(17px * var(--text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.invite-banner small,
+.invite-banner-server span {
+  color: var(--muted);
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.invite-banner p {
+  margin: 0;
+  font-size: calc(13.5px * var(--text-scale, 1));
+}
+.invite-banner-gone {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+.settings-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settings-footer-actions > * {
+  flex: 1 1 auto;
+}
+/* The sign-in page sits outside .app-shell, where --nx-grad lives: the same gradient as its Sign in button. */
+.invite-banner .invite-card-icon {
+  background: linear-gradient(
+    135deg,
+    var(--accent, #c4f24a),
+    oklch(from var(--accent, #c4f24a) l c calc(h + 52))
+  );
+  color: #0a0b0d;
+}

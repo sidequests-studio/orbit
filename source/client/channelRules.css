@@ -1,0 +1,53 @@
+/* 0.81 (release): the age-restricted channel warning, a voice channel's "3/5", and its settings. */
+.age-gate {
+  display: grid;
+  gap: 10px;
+  place-content: center;
+  justify-items: center;
+  flex: 1;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.age-gate svg {
+  color: var(--accent, #8c7bfa);
+}
+.age-gate h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: calc(20px * var(--text-scale, 1));
+}
+.age-gate p {
+  margin: 0 0 6px;
+}
+.age-gate-actions {
+  display: flex;
+  gap: 10px;
+}
+.voice-count {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+.voice-count[data-full] {
+  color: var(--danger, #f06d6d);
+}
+.channel-rules {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+/* In Channel settings the dialog's padding stops at its form; the kind-and-rules sections below line up with it. */
+.modal-content > .channel-modes,
+.modal-content > .channel-rules {
+  margin-inline: 24px;
+}
+.modal-content > .channel-rules:last-child {
+  padding-bottom: 22px;
+}

@@ -1,0 +1,76 @@
+/* Session 2 bug fixes (after 0.57.6, written 0.58.0), numbered by the feedback list. Imported last.
+   (#0–#2, the call outlines, changed their rules in session1.css in place.) */
+
+/* #8: played games sit in a box of their own: the game's icon, its bold name, time played and when. */
+.profile-played {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.profile-played h4 {
+  margin: 4px 8px 2px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.profile-played .profile-game-list {
+  gap: 2px;
+}
+.profile-played .profile-game {
+  gap: 12px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+.profile-played button.profile-game:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.profile-game-text {
+  display: grid;
+  gap: 1px;
+}
+.profile-game-text strong {
+  overflow: hidden;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+.profile-game-text small {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.profile-game > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+/* #12: offline is a plain grey dot (it was a grey ring with a dark middle). */
+.presence-offline .presence-dot,
+.details-sidebar .presence-offline .presence-dot,
+.profile-card-status.presence-offline .presence-dot,
+.profile-card-avatar.presence-offline .presence-dot {
+  background: #80848e;
+  box-shadow: none;
+}
+
+/* #9: "(edited)" can't be selected or copied (the text is drawn here, not in the message). */
+.edited-label {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.edited-label::after {
+  content: attr(data-label);
+}
+
+/* #3: dragging a pinned chat past another moved it up 9px every time. Each tab played the 9px "rise" entrance
+   animation, which starts again whenever a tab is moved in the page, and the drag measured the tab mid-rise and
+   kept that as an offset. Pinned tabs don't rise any more (the bar itself still slides in). */
+.rail-chat-item,
+.rail-chat-item:nth-child(n) {
+  animation: none;
+}

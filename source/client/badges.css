@@ -1,0 +1,360 @@
+/* 0.65 (Day 1): badges next to names, the badge settings, and server pictures. */
+
+/* Next to a name: small emoji badges, tinted with the badge's colour (titles are neutral). */
+.name-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+  flex: none;
+}
+.name-badge {
+  --badge: color-mix(in srgb, var(--text) 40%, transparent);
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 2px;
+  border: 1px solid color-mix(in srgb, var(--badge) 55%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--badge) 18%, transparent);
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1;
+  cursor: default;
+}
+.name-badge[data-title] {
+  border-color: color-mix(in srgb, var(--text) 14%, transparent);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.name-badge-more {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.member-row strong:has(.name-badges) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.member-row strong:has(.name-badges) > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The full badge, with its name (profile card, settings). */
+.badge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: -4px 0 10px;
+}
+.badge-chip {
+  --badge: color-mix(in srgb, var(--text) 45%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--badge) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--badge) 16%, transparent);
+  color: var(--text);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Settings → Badges: titles to pick, and your server badges. */
+.title-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+.title-choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--nx-fast) ease,
+    border-color var(--nx-fast) ease;
+}
+.title-choice:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.title-choice[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--nx-tint);
+  color: var(--accent);
+  font-weight: 650;
+}
+.settings-card h4 {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.my-badge-list,
+.server-badge-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-badge-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.my-badge-list small {
+  color: var(--muted);
+}
+.my-badge-list .check-row {
+  margin-left: auto;
+}
+
+/* Server settings → Badges. */
+.badge-editor {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 16px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.badge-editor-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.badge-preview {
+  min-height: 30px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.badge-name-field {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.badge-emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.badge-emoji {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font-size: calc(17px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.badge-emoji:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.badge-emoji[aria-checked='true'] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--nx-tint);
+}
+.badge-more-emoji {
+  margin-left: 4px;
+}
+.badge-emoji-picker {
+  max-height: 340px;
+  overflow: auto;
+}
+.badge-editor .swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--main),
+    0 0 0 4px var(--accent);
+}
+.badge-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.server-badge-list > li {
+  padding: 10px 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+.server-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.server-badge-row small {
+  color: var(--muted);
+}
+.server-badge-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.server-badge-actions .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.badge-holders,
+.badge-give-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.badge-holder,
+.badge-give-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 3px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.badge-holder .avatar-small,
+.badge-give-member .avatar-small {
+  width: 22px;
+  height: 22px;
+}
+.badge-holder button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.badge-holder button:hover {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+.badge-give-member {
+  cursor: pointer;
+}
+.badge-give-member:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--nx-tint);
+}
+
+/* Server pictures: the server bar, folders, the channel list's title and server settings. */
+.rail-server-picture {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: -5px;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.rail-server-picture img,
+.rail-folder-faces i img,
+.server-icon-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rail-folder-faces i:has(img) {
+  overflow: hidden;
+}
+.server-rail .rail-icon[data-muted] .rail-server-picture {
+  opacity: 0.55;
+}
+.sidebar-server-picture {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.sidebar-title:has(.sidebar-server-picture) > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.server-icon-setting {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 18px 0 6px;
+}
+.server-icon-setting .settings-help {
+  margin: 2px 0 8px;
+}
+.server-icon-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  color: var(--accent);
+  font-family: var(--nx-font-display);
+  font-size: calc(22px * var(--text-scale, 1));
+  font-weight: 750;
+  letter-spacing: 0.06em;
+}
+.server-icon-actions {
+  display: flex;
+  gap: 8px;
+}
+.server-welcome .server-welcome-badge:has(img) {
+  overflow: hidden;
+  padding: 0;
+}
+.server-welcome-badge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Member list: badges sit after the @username, so the name keeps its room. */
+.member-row .member-handle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+.member-row .member-handle .name-badges {
+  margin-left: 5px;
+}
+.member-row .member-handle .name-badge {
+  min-width: 16px;
+  height: 16px;
+  font-size: calc(10px * var(--text-scale, 1));
+}

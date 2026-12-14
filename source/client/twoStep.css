@@ -1,0 +1,23 @@
+/* 0.81 (release): two-step setup and backup codes — one item under another, the key and its copy buttons on a line. */
+.recovery-code-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.recovery-code-box p {
+  margin: 0;
+}
+.recovery-code-box > button,
+.recovery-code-box > .qr-code {
+  justify-self: start;
+}
+.two-step-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.two-step-key code {
+  overflow-wrap: anywhere;
+  margin-right: 4px;
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Orbit">
+  <rect width="256" height="256" rx="58" fill="#0d0f12"/>
+  <g transform="translate(13 13) scale(2.3)">
+    <g transform="translate(50 50) rotate(-22)"><path d="M -44 0 A 44 14 0 0 1 44 0" fill="none" stroke="#2bd9a8" stroke-width="6" stroke-linecap="round"/></g>
+    <circle cx="50" cy="50" r="22" fill="#c4f24a"/>
+    <g transform="translate(50 50) rotate(-22)"><path d="M 44 0 A 44 14 0 0 1 -44 0" fill="none" stroke="#2bd9a8" stroke-width="6" stroke-linecap="round"/><circle cx="36" cy="8" r="7" fill="#f3f4f6"/></g>
+  </g>
+</svg>

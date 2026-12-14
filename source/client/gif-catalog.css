@@ -1,0 +1,114 @@
+.gif-catalog {
+  display: grid;
+  gap: 12px;
+}
+.gif-catalog-search {
+  display: flex;
+  gap: 8px;
+}
+.gif-catalog-search input {
+  min-width: 0;
+  flex: 1;
+}
+.gif-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.gif-catalog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.gif-catalog-card img {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.gif-catalog-card strong,
+.gif-catalog-credit {
+  overflow-wrap: anywhere;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.gif-catalog-credit {
+  opacity: 0.75;
+}
+.gif-catalog-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.gif-catalog-links a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.gif-catalog-card button {
+  margin-top: auto;
+}
+.gif-attribution {
+  display: block;
+  max-width: 340px;
+  margin-top: 5px;
+  font-size: calc(11px * var(--text-scale, 1));
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.gif-attribution a {
+  text-decoration: underline;
+}
+.gif-attribution-credit {
+  display: block;
+  margin-top: 2px;
+}
+.saved-media-card .gif-attribution {
+  padding: 0 8px 8px;
+}
+
+/* 0.58 (session 2 #5): Giphy results, moving pictures you click to send.
+   0.59 bugs (#2.4): they overlapped (each tile kept a 4:3 box while the scrolling grid squeezed its rows). Every GIF
+   now shows whole, in its own shape, in three columns (GiphySearch puts each one under the shortest column). */
+.giphy-search {
+  display: grid;
+  gap: 10px;
+}
+.giphy-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.giphy-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.giphy-card {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.giphy-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.giphy-card:hover,
+.giphy-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

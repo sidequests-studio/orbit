@@ -1,0 +1,145 @@
+/* 0.81 (release): scheduled server events — the channel list entry, the list, an event's view and the editor. */
+.events-entry {
+  margin-bottom: 10px;
+}
+.events-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent, #8c7bfa);
+  color: #fff;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 800;
+  text-align: center;
+}
+.events-list {
+  display: grid;
+  gap: 12px;
+}
+.events-list h3 {
+  margin: 4px 0 6px;
+  color: var(--muted, #a7a8b8);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.event-card {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #ffffff1c);
+  border-radius: 12px;
+}
+.event-card[data-state='live'] {
+  border-color: var(--accent, #8c7bfa);
+}
+.event-card[data-state='past'] {
+  opacity: 0.7;
+}
+.event-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.event-open:hover strong {
+  text-decoration: underline;
+}
+.event-when {
+  flex-basis: 100%;
+  color: var(--muted, #a7a8b8);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--muted, #a7a8b8);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.event-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.event-live,
+.event-past {
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--accent, #8c7bfa);
+  color: #fff;
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.event-past {
+  background: var(--surface-hover, #ffffff14);
+  color: var(--muted, #a7a8b8);
+}
+.event-interest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.event-interest.active {
+  color: var(--accent, #8c7bfa);
+}
+.event-details {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.event-details h3 {
+  margin: 0;
+}
+.event-details h4 {
+  margin: 8px 0 0;
+}
+.event-description {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.event-people {
+  margin: 0;
+  padding-left: 18px;
+}
+.event-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 13px;
+  padding: 0;
+  border: 0;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.event-choices legend {
+  margin-bottom: 7px;
+  padding: 0;
+  color: var(--muted, #a7a8b8);
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.event-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+/* Modal leaves body padding to each dialog (like the screen picker's 0 24px 22px); the editor is a padded .modal-form. */
+.events-dialog > .events-list,
+.events-dialog > .event-details {
+  margin: 0 24px 22px;
+}

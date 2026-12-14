@@ -1,0 +1,30 @@
+/* Session 3 (Day 3 — optimization, written 0.58.1): calls and screen sharing used far too much CPU. Measured in
+   three test windows in a call: ~17–19% CPU per window with nobody sharing, ~28–40% while sharing; almost all of
+   it was the window being redrawn for animations. Imported last. */
+
+/* Call status indicators (the dots next to "Connected to call", the phone icon in the chat list, the call message
+   in the chat) pulsed forever, so the window redrew all the time a call was on (~8% CPU per window). They pulse
+   three times when the call starts, then stay lit. */
+.live-dot,
+.nav-row .row-state-icon.in-call.joined,
+.call-in-progress-icon,
+.call-event-row.ongoing .call-event-icon {
+  animation-iteration-count: 3;
+}
+
+/* The speaking outline and frame still breathe, but: their layers stay ready (each start/stop of speaking used to
+   build and throw away graphics layers), no shadow transitions (each needed a repaint), and the breathing moves in
+   6 steps instead of every frame. ~12.5% → ~3% CPU per window while someone talks. */
+.call-tile::after,
+.call-tile-avatar-ring::before {
+  will-change: opacity, transform;
+  transition: none;
+}
+.call-tile-avatar-ring {
+  transition: none;
+}
+.call-tile[data-speaking='true']::after,
+.call-tile[data-speaking='true'] .call-tile-avatar-ring::before,
+.call-tile-ringing .call-tile-avatar-ring::before {
+  animation-timing-function: steps(6, jump-none);
+}

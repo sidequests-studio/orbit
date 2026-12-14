@@ -1,0 +1,88 @@
+/* 0.57.6 (Day 2 #1): Report a problem. */
+.report-problem-dialog {
+  width: min(640px, calc(100vw - 32px));
+}
+.report-problem-dialog .modal-form {
+  display: grid;
+  gap: 14px;
+  max-height: min(78vh, 760px);
+  overflow-y: auto;
+}
+.report-picture {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.report-picture img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.report-picture-empty p {
+  margin: 0;
+}
+.report-extras summary {
+  cursor: pointer;
+  color: var(--muted, inherit);
+}
+.report-extras pre {
+  max-height: 180px;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: calc(12px * var(--text-scale, 1));
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.report-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.report-actions-start {
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+.problem-report-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.problem-report-list li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.problem-report-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+.problem-report-list span {
+  opacity: 0.7;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.problem-report-list p {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.problem-report-list a.secondary-button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  text-decoration: none;
+}

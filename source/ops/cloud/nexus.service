@@ -1,0 +1,24 @@
+[Unit]
+Description=Nexus communications server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nexus
+Group=nexus
+WorkingDirectory=/opt/nexus
+EnvironmentFile=/etc/nexus/nexus.env
+ExecStart=/usr/bin/node /opt/nexus/dist-server/index.cjs
+Restart=on-failure
+RestartSec=5s
+StateDirectory=nexus
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

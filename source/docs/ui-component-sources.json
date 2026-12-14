@@ -1,0 +1,20 @@
+{
+  "license": "MIT",
+  "components": [
+    {
+      "name": "button",
+      "registry": "https://ui.shadcn.com/r/styles/new-york/button.json",
+      "registrySha256": "4d8f39c3bd25e630b5962667722e8707e7b18122ad6842a5c22acf8a3ff9f93a"
+    },
+    {
+      "name": "input",
+      "registry": "https://ui.shadcn.com/r/styles/new-york/input.json",
+      "registrySha256": "4d1a3b126cc62485b225e3da32d4a56df851c95c5a24035af1f1c80f33726cfa"
+    },
+    {
+      "name": "textarea",
+      "registry": "https://ui.shadcn.com/r/styles/new-york/textarea.json",
+      "registrySha256": "95a734124c9184947f6ec7c5f03a59f5dd246e305d54d91f46fefc339da2f105"
+    }
+  ]
+}

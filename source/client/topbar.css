@@ -1,0 +1,247 @@
+/*
+  The top bar: one round button switches between chat mode and server mode (adopted from
+  Concept 2 in session 4).
+  - In both modes a search bar sits right beside the button, followed by tabs: your chats in
+    chat mode, your servers in server mode. The tabs scroll sideways with the mouse wheel.
+  - Your profile, status, mic, headset and settings sit in a capsule at the right end.
+  Loaded after skin.css and call.css.
+*/
+
+/* ───────────────────────── The mode button ───────────────────────── */
+
+.server-rail .mode-toggle {
+  position: relative;
+  overflow: hidden;
+}
+.mode-toggle-icon {
+  display: grid;
+  place-items: center;
+}
+/* In chat mode the button points back to the servers: a slightly different face. */
+.server-rail .mode-toggle.in-chats {
+  background: linear-gradient(225deg, var(--accent), var(--nx-accent2));
+  box-shadow: 0 8px 26px -10px var(--nx-glow);
+}
+
+/* ───────────────────────── Search + tabs ───────────────────────── */
+
+.rail-mode-strip {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: 4px;
+}
+.rail-mode-search {
+  display: flex;
+  /* A real width (not just a flex-basis), so the strip's own size counts it and the tabs aren't squeezed. */
+  flex: 0 0.3 auto;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+  min-width: 132px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--muted);
+  font-size: calc(13.5px * var(--text-scale, 1));
+  text-align: left;
+  white-space: nowrap;
+  cursor: text;
+  -webkit-app-region: no-drag;
+  transition:
+    background-color var(--nx-fast) ease,
+    border-color var(--nx-fast) ease,
+    color var(--nx-fast) ease,
+    box-shadow var(--nx-med) var(--nx-ease);
+}
+.rail-mode-search span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-mode-search:hover,
+.rail-mode-search:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  box-shadow: 0 0 0 4px var(--nx-tint);
+}
+.rail-mode-search svg {
+  flex: none;
+  color: var(--accent);
+}
+.theme-light .rail-mode-search svg {
+  color: var(--accent-strong);
+}
+
+/* Tab strips: hidden scrollbar, the wheel scrolls them sideways (Workspace.tsx). */
+.rail-scroller {
+  min-width: 0;
+  scroll-behavior: auto;
+}
+.rail-chats {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+/* 0.67.2: while a chat is dragged out of the list, the pinned bar opens up as the place to drop it. */
+.rail-chats {
+  border-radius: 14px;
+  outline: 2px dashed transparent;
+  outline-offset: -2px;
+  transition:
+    min-width 0.22s var(--nx-ease),
+    padding 0.22s var(--nx-ease),
+    background 0.18s ease,
+    outline-color 0.18s ease,
+    scale 0.18s var(--nx-ease);
+}
+body[data-chat-dragging] .rail-chats {
+  min-width: 190px;
+  padding-inline: 12px;
+  outline-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+body[data-chat-dragging] .rail-chats[data-drop] {
+  outline-style: solid;
+  outline-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  scale: 1.03;
+}
+body[data-chat-dragging] .rail-chats::after {
+  content: 'Drop to pin';
+  flex: none;
+  padding: 0 6px;
+  color: var(--accent);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+  white-space: nowrap;
+  animation: nx-fade-in 0.18s ease backwards;
+}
+body[data-chat-dragging] .rail-chats-hint {
+  display: none;
+}
+.reduce-motion .rail-chats {
+  transition: none;
+}
+.rail-chat-item {
+  position: relative;
+  flex: none;
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.rail-chat-item:nth-child(2) {
+  animation-delay: 40ms;
+}
+.rail-chat-item:nth-child(3) {
+  animation-delay: 80ms;
+}
+.rail-chat-item:nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+.rail-icon.rail-chat {
+  gap: 8px;
+  padding: 0 13px 0 6px;
+}
+.rail-chat .avatar-small {
+  width: 28px;
+  height: 28px;
+}
+.rail-chat .group-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.rail-chat .rail-name {
+  max-width: 13ch;
+}
+.rail-chat-unread {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--bg);
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--danger-on, #fff);
+  font-family: var(--nx-font);
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0;
+  animation: nx-pop var(--nx-med) var(--nx-spring) backwards;
+}
+
+/* ───────────────────────── You, top right ───────────────────────── */
+
+/* Your profile, status, mic, headset and settings: a capsule at the right end of the top bar. */
+.server-rail .user-panel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  height: 42px;
+  margin: 0 0 0 4px;
+  padding: 3px 4px 3px 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  animation: nx-rise var(--nx-med) var(--nx-ease) backwards;
+}
+.server-rail .user-panel-avatar .avatar-small {
+  width: 32px;
+  height: 32px;
+}
+.server-rail .user-panel-name {
+  min-width: 0;
+  max-width: 140px;
+  margin: 0 6px 0 4px;
+}
+.server-rail .user-panel-name strong {
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.server-rail .user-panel-name span {
+  font-size: calc(11px * var(--text-scale, 1));
+}
+.server-rail .user-panel-name span + span {
+  display: none;
+}
+.server-rail .user-panel .icon-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+/* Only the call panel is left at the bottom of the sidebar; nothing when you're not in a call. */
+.sidebar-bottom:empty {
+  display: none;
+}
+/* Narrow windows: the capsule keeps just the picture and the buttons. */
+@media (max-width: 1100px) {
+  .server-rail .user-panel-name {
+    display: none;
+  }
+  .rail-mode-search {
+    width: 180px;
+  }
+}
+.rail-chats-hint {
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  white-space: nowrap;
+}

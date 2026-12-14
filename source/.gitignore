@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-server/
+dist-patch/
+release/
+.env
+*.db
+*.db-wal
+*.db-shm
+test-results/
+playwright-report/
+work/

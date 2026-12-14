@@ -1,0 +1,196 @@
+/* 0.81 (Day 1, gap day): reading and keyboard — compact messages, the unread bar, the shortcut list. */
+
+/* ---------- Compact message display (Settings → Look & feel), like Discord's: no pictures; time, name and text on
+   one line, closer together. Set on .message-area (the thread panel is inside it). Phones keep the cozy layout. */
+.message-area[data-message-display='compact']:not([data-phone] *) {
+  --compact-time: calc(52px * var(--text-scale, 1));
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-row {
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-row.grouped {
+  margin-top: 0;
+}
+/* A new speaker's time sits in its line; a follow-up's in the same place, where the picture was. */
+.message-area[data-message-display='compact']:not([data-phone] *)
+  .message-row:not(.grouped)
+  > .message-avatar {
+  display: none;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-avatar {
+  width: var(--compact-time);
+  flex: 0 0 var(--compact-time);
+  justify-content: flex-end;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-avatar .hover-time,
+.message-area[data-message-display='compact']:not([data-phone] *) .message-meta time {
+  margin-top: 0;
+  font-size: calc(11px * var(--text-scale, 1));
+  opacity: 1;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-meta time {
+  order: -1;
+  flex: 0 0 var(--compact-time);
+  text-align: end;
+}
+/* Time and name, then the text beside them (wrapping under itself); everything else on its own line under it. */
+.message-area[data-message-display='compact']:not([data-phone] *) .message-content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-content > * {
+  grid-column: 1 / -1;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-content > .message-meta {
+  grid-column: 1;
+  margin: 0 8px 0 0;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-meta ~ .markdown-body,
+.message-area[data-message-display='compact']:not([data-phone] *) .message-meta ~ .deleted-message {
+  grid-column: 2;
+}
+/* What it replies to (and a forum post's title) goes above the line. */
+.message-area[data-message-display='compact']:not([data-phone] *) .message-content > .reply-reference,
+.message-area[data-message-display='compact']:not([data-phone] *) .message-content > .message-title {
+  order: -1;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .reply-preview .avatar {
+  display: none;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .message-content > .thread-link,
+.message-area[data-message-display='compact']:not([data-phone] *) .message-content > .reactions {
+  justify-self: start;
+}
+/* System rows (calls, group changes) closer together too. */
+.message-area[data-message-display='compact']:not([data-phone] *) .message-block:has(> .call-event-row) {
+  padding: 2px 0;
+}
+.message-area[data-message-display='compact']:not([data-phone] *) .call-event-row {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+/* ---------- "N new messages since 14:02": over the top of the list (its anchor takes no room, so nothing moves). */
+.unread-bar-anchor {
+  position: relative;
+  z-index: 4;
+  height: 0;
+}
+.unread-bar {
+  position: absolute;
+  top: 8px;
+  right: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale, 1));
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px -20px #000c;
+}
+.unread-bar > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unread-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--nx-grad);
+  color: var(--accent-on);
+  font-weight: 650;
+}
+.unread-bar button.unread-bar-read {
+  background: transparent;
+  color: var(--muted);
+}
+.unread-bar button.unread-bar-read:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+/* ---------- Jump to date, in the search window (Search messages). */
+.search-jump-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+.jump-to-date {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.jump-to-date .search-back {
+  margin-bottom: 0;
+}
+
+/* ---------- Ctrl+/: every keyboard shortcut. */
+/* Modal leaves body padding to each dialog (like the screen picker's 0 24px 22px). */
+.shortcut-help section,
+.shortcut-help > .settings-help {
+  padding: 0 24px;
+}
+.shortcut-help > .settings-help {
+  padding-bottom: 22px;
+}
+.shortcut-help section + section {
+  margin-top: 14px;
+}
+.shortcut-help h4 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.shortcut-help dl {
+  margin: 0;
+}
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.shortcut-row dd {
+  flex: none;
+  margin: 0;
+  color: var(--muted);
+}
+.shortcut-help kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(12px * var(--text-scale, 1));
+  white-space: nowrap;
+}

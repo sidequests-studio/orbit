@@ -1,0 +1,18 @@
+/* 0.70.3: opening Orbit is one smooth motion — the page's own first frame (the logo in index.html, where Android's
+   splash screen had it) → the loading screen → the app or sign-in, each fading in. Nothing moves for people who
+   asked for less motion. `backwards`: once a fade ends it leaves nothing behind (no lasting layer or transform). */
+@keyframes orbit-open {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fun-loading {
+    animation: nx-fade-in 0.35s ease-out backwards;
+  }
+  .app-shell,
+  .auth-screen {
+    animation: orbit-open 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}

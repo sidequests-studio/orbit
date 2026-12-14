@@ -1,0 +1,5 @@
+# Made on the Mac by xcodegen / xcodebuild (.github/workflows/apple.yml).
+Orbit.xcodeproj/
+Orbit/Info.plist
+build/
+Payload/

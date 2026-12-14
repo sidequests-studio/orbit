@@ -1,0 +1,10 @@
+# Copy this file to turnserver.conf and replace the realm, username, and password.
+# Open UDP 3478 and UDP 49160-49200 to participants. Add TCP 3478 if needed.
+listening-port=3478
+realm=nexus.private
+fingerprint
+lt-cred-mech
+user=nexus:REPLACE_WITH_A_LONG_RANDOM_PASSWORD
+min-port=49160
+max-port=49200
+no-cli
