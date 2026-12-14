@@ -1,0 +1,13 @@
+# Keep LF line endings on every PC (Prettier and the tests expect LF).
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.key binary
+# 0.74.0: Windows runs batch files reliably only with CRLF (gradlew.bat, the Android build).
+*.bat text eol=crlf
+*.jar binary

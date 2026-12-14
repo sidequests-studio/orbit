@@ -1,0 +1,104 @@
+# Builds the Windows installer from this repository and, once SignPath is set up, signs it with SignPath
+# Foundation's certificate (README "Code signing policy"). Runs when a version tag (v1.2.3) is pushed, or by hand.
+# Signing needs the repository secret SIGNPATH_API_TOKEN and the repository variable SIGNPATH_ORGANIZATION_ID
+# (from SignPath); without them the installer is still built and kept as an unsigned artifact.
+# Every signing request waits for an approver in SignPath, so approve it there while this runs.
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: source/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: LiveKit media server (pinned version, checksums verified)
+        run: ./ops/livekit/install.ps1
+      - name: Build the installer
+        run: pnpm package:win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Find the installer
+        id: installer
+        run: |
+          $file = Get-ChildItem release -Filter 'Orbit Setup *.exe' | Select-Object -First 1
+          if (-not $file) { throw 'No installer was built' }
+          "path=source/release/$($file.Name)" >> $env:GITHUB_OUTPUT
+          "version=$((Get-Content package.json -Raw | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT
+          (Get-FileHash -Algorithm SHA256 $file.FullName).Hash
+      - name: Keep the unsigned installer
+        id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.installer.outputs.path }}
+          archive: false
+          if-no-files-found: error
+      - name: Sign with SignPath (waits for an approver)
+        if: env.HAS_SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: orbit
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          skip-decompress: true
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 5400
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(steps.installer.outputs.version) }}
+      - name: Check the signature
+        if: env.HAS_SIGNPATH == 'true'
+        working-directory: signed
+        run: |
+          $file = Get-ChildItem -Filter 'Orbit Setup *.exe' | Select-Object -First 1
+          $signature = Get-AuthenticodeSignature $file.FullName
+          if ($signature.Status -ne 'Valid') { throw "The installer isn't validly signed: $($signature.Status)" }
+          $signature.SignerCertificate.Subject
+          (Get-FileHash -Algorithm SHA256 $file.FullName).Hash
+      - name: Keep the signed installer
+        if: env.HAS_SIGNPATH == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: signed/Orbit Setup *.exe
+          archive: false
+          if-no-files-found: error
+      - name: Put the signed installer on the release
+        if: env.HAS_SIGNPATH == 'true' && startsWith(github.ref, 'refs/tags/')
+        working-directory: signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $file = (Get-ChildItem -Filter 'Orbit Setup *.exe' | Select-Object -First 1).FullName
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $env:GITHUB_REF_NAME $file --clobber }
+          else { gh release create $env:GITHUB_REF_NAME $file --draft --title "Orbit $($env:GITHUB_REF_NAME.TrimStart('v'))" }

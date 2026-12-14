@@ -1,0 +1,53 @@
+# Every push to main runs the type check, lint, the unit tests and one end-to-end check (sign up, open a chat,
+# send a message). Only changes under source/ (or the workflows) run it, so documentation-only pushes don't spend
+# Actions minutes; a newer push cancels an older run.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+    paths: ['source/**', '.github/workflows/**']
+  pull_request:
+    paths: ['source/**', '.github/workflows/**']
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: source
+    env:
+      # The desktop shell isn't tested here; skip Electron's ~100 MB download.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: source/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: End-to-end smoke test
+        run: pnpm test:e2e tests/smoke.spec.ts
+        env:
+          ORBIT_E2E_CHANNEL: chrome

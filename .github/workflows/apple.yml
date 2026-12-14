@@ -1,0 +1,190 @@
+# 0.80: the Mac app and the iPhone app, built and tested on GitHub's Mac.
+# Mac minutes cost ten times Linux minutes, so this runs only when asked: "Run workflow" on GitHub
+# (or `gh workflow run apple.yml`), or a push to the
+# apple-builds branch.
+# Makes Orbit-<v>-mac-arm64.dmg / -x64.dmg (signed "ad hoc": people choose Open Anyway once) and
+# Orbit-unsigned.ipa (each person signs it with their own Apple ID when they sideload it); the server's address is
+# written into the .ipa afterwards with scripts/fill-ios-server.cjs on the PC, never here.
+# Tests: the built Mac app's tour and
+# the iPhone engine's tour (tests/apple-tour.spec.ts), every end-to-end test on macOS, and the real iPhone app in
+# the simulator (ios/OrbitUITests). Each test step runs even when an earlier one failed.
+name: Apple apps
+
+on:
+  push:
+    branches: [apple-builds]
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Which tests: all, tours (the tours and the iPhone app only), none'
+        default: all
+      runner:
+        description: "GitHub's Mac: macos-latest (Apple chip) or macos-15-intel when the Apple-chip ones are busy"
+        default: macos-latest
+      e2e:
+        description: 'Only these end-to-end tests (paths, space-separated); empty: the usual list'
+        default: ''
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TESTS: ${{ github.event.inputs.tests || 'all' }}
+  # The desktop app reports the machine as in use: an idle runner would get "Out orbiting somewhere?" after 10 minutes.
+  ORBIT_TEST_ACTIVE: '1'
+  E2E_ONLY: ${{ github.event.inputs.e2e || '' }}
+  # The end-to-end tests that pass on Windows (7 Dec 2026); the rest are out of date and
+  # would only spend Mac minutes. Plus 0.80's new ones (an encrypted channel read by someone who joined later, Safari).
+  MAC_E2E: >-
+    tests/accessibility.spec.ts:10 tests/answer-from-phone.spec.ts:11 tests/browsers.spec.ts
+    tests/call-history.spec.ts:10 tests/call-history.spec.ts:113 tests/e2ee-channel.spec.ts tests/e2ee-device.spec.ts:30
+    tests/e2ee-direct-call.spec.ts:26 tests/e2ee-pictures.spec.ts:23 tests/large-attachments.spec.ts:75
+    tests/live-history.spec.ts:10 tests/media-retention.spec.ts:6 tests/message-burst.spec.ts:10
+    tests/offline-shell.spec.ts:7 tests/paged-feed-refresh.spec.ts tests/phone-layout.spec.ts:19
+    tests/phone-screen-share.spec.ts tests/receipts.spec.ts:8 tests/registration-invite.spec.ts:8
+    tests/remote-media-permission.spec.ts:20 tests/sfu-conversation.spec.ts tests/sfu-phone-call.spec.ts
+    tests/sfu.spec.ts tests/smoke.spec.ts:21 tests/welcome.spec.ts:12 tests/welcome.spec.ts:108
+    tests/word-filter.spec.ts:54 tests/workspace-loading.spec.ts:9
+
+jobs:
+  apple:
+    runs-on: ${{ github.event.inputs.runner || 'macos-latest' }}
+    timeout-minutes: 100
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: source/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          CODE=$(node -p "const [a, b, c] = '$VERSION'.split('.').map(Number); a * 1000000 + b * 1000 + c")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+      - name: Tools (the voice server for tests, XcodeGen, Safari's engine for Playwright)
+        run: |
+          brew install livekit xcodegen
+          livekit-server --version
+          pnpm exec playwright install chromium firefox webkit
+
+      # ── The Mac app ──
+      - name: Build the Mac app
+        run: pnpm package:mac --publish never
+      - name: Where the built app for this Mac's chip is
+        run: |
+          echo "ORBIT_PACKAGED_APP=$PWD/release/$([ "$(uname -m)" = arm64 ] && echo mac-arm64 || echo mac)/Orbit.app/Contents/MacOS/Orbit" >> "$GITHUB_ENV"
+      - name: Start the built Mac app (launch test)
+        run: pnpm exec playwright test tests/packaged-app.spec.ts --output test-results/mac-launch
+      - name: The built Mac app's tour (texts, commands, servers, voice, mute, deafen, screen share, calls)
+        if: ${{ !cancelled() && env.TESTS != 'none' }}
+        run: pnpm exec playwright test tests/apple-tour.spec.ts -g "desktop app" --output test-results/mac-tour
+        env:
+          ORBIT_TOUR: '1'
+      - name: The iPhone engine's tour (Safari's WebKit at iPhone size)
+        if: ${{ !cancelled() && env.TESTS != 'none' }}
+        run: pnpm exec playwright test tests/apple-tour.spec.ts -g "iPhone" --output test-results/iphone-tour
+        env:
+          ORBIT_TOUR: '1'
+          ORBIT_TOUR_PHONE_ENGINE: webkit
+      - name: The end-to-end tests on macOS (those that pass on Windows)
+        if: ${{ !cancelled() && env.TESTS == 'all' }}
+        # A failed test fails this step (the steps after it still run).
+        run: |
+          set +e
+          # One at a time on an Intel Mac (about three times slower: two at once timed out and lagged there).
+          pnpm exec playwright test ${E2E_ONLY:-$MAC_E2E} --workers=${{ contains(github.event.inputs.runner, 'intel') && 1 || 2 }} --output test-results/all --reporter=line,json
+          status=$?
+          node scripts/summarize-e2e.mjs test-results-all.json test-results/all-summary.json
+          exit $status
+        env:
+          NEXUS_TEST_LIVEKIT_NATIVE: '1'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-all.json
+
+      # ── The iPhone app ──
+      - name: Make the Xcode project
+        if: ${{ !cancelled() }}
+        working-directory: source/ios
+        run: xcodegen generate
+      - name: Build the iPhone app (unsigned .ipa)
+        if: ${{ !cancelled() }}
+        working-directory: source/ios
+        run: |
+          xcodebuild -project Orbit.xcodeproj -target Orbit -configuration Release -sdk iphoneos SYMROOT="$PWD/build" \
+            MARKETING_VERSION=${{ steps.version.outputs.version }} CURRENT_PROJECT_VERSION=${{ steps.version.outputs.code }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          rm -rf Payload && mkdir Payload
+          cp -R build/Release-iphoneos/Orbit.app Payload/
+          test -x Payload/Orbit.app/Orbit
+          grep -q '"origin": ""' Payload/Orbit.app/orbit-server.json
+          mkdir -p ../release
+          zip -qry ../release/Orbit-unsigned.ipa Payload
+          ls -la ../release/Orbit-unsigned.ipa
+      - name: The real iPhone app in the simulator (UI test)
+        if: ${{ !cancelled() && env.TESTS != 'none' }}
+        run: |
+          set -x
+          mkdir -p test-results/iphone-app
+          # A throwaway Orbit server with a voice server on this Mac for the app (the simulator shares its network).
+          # The voice server on the Mac's own address too: the iPhone's web view hides its address until the
+          # microphone is in use, and then can't reach one only on 127.0.0.1 (a phone reaches the online one).
+          MAC_IP=$(ipconfig getifaddr en0 || ipconfig getifaddr en1 || echo 127.0.0.1)
+          livekit-server --dev --bind 0.0.0.0 --node-ip "$MAC_IP" > test-results/iphone-app/livekit.log 2>&1 &
+          NEXUS_PORT=4747 NEXUS_DATA_DIR="$RUNNER_TEMP/orbit-iphone" NEXUS_LIVEKIT_WS_URL=ws://127.0.0.1:7880 \
+            NEXUS_LIVEKIT_HTTP_URL=http://127.0.0.1:7880 NEXUS_LIVEKIT_API_KEY=devkey NEXUS_LIVEKIT_API_SECRET=secret \
+            node dist-server/index.cjs > test-results/iphone-app/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4747/api/health && break; sleep 1; done
+          node scripts/seed-iphone-test.mjs http://127.0.0.1:4747
+          DEVICE=$(xcrun simctl list devices available -j | node -e '
+            const devices = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            for (const runtime of Object.keys(devices).filter((key) => key.includes("iOS")).sort().reverse()) {
+              const phone = devices[runtime].find((device) => device.name.startsWith("iPhone"));
+              if (phone) { console.log(phone.udid); break; }
+            }')
+          test -n "$DEVICE"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl privacy "$DEVICE" grant microphone studio.sidequests.orbit || true
+          printf '{ "origin": "http://127.0.0.1:4747" }\n' > ios/Orbit/orbit-server.json
+          cd ios
+          xcodebuild test -project Orbit.xcodeproj -scheme Orbit -destination "platform=iOS Simulator,id=$DEVICE" \
+            -resultBundlePath ../test-results/iphone-app/OrbitUITests.xcresult \
+            MARKETING_VERSION=${{ steps.version.outputs.version }} CURRENT_PROJECT_VERSION=${{ steps.version.outputs.code }} \
+            | tail -80
+          status=${PIPESTATUS[0]}
+          xcrun xcresulttool export attachments --path ../test-results/iphone-app/OrbitUITests.xcresult \
+            --output-path ../test-results/iphone-app/screens || true
+          exit $status
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: orbit-apple-${{ steps.version.outputs.version }}
+          path: |
+            source/release/*.dmg
+            source/release/Orbit-unsigned.ipa
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: apple-test-results
+          path: |
+            source/test-results/
+            !source/test-results/**/*.xcresult
+            source/test-results-all.json
+          if-no-files-found: ignore
+          retention-days: 14

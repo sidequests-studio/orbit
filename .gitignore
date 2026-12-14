@@ -1,0 +1,15 @@
+# Built output, dependencies and local data never go to GitHub (see source/.gitignore too).
+source/node_modules/
+source/dist/
+source/dist-server/
+source/dist-patch/
+source/release/
+source/work/
+source/test-results/
+source/playwright-report/
+source/ops/livekit/vendor/
+.env
+.env.*
+*.zip
+*.exe
+*.blockmap
