@@ -1,4 +1,4 @@
-// Verified Windows updates. 0.60 (Day 2 #2): the update lives on the Orbit server the app is connected to
+// Verified updates (the Windows installer, an app patch, 1.1: the Linux AppImage). 0.60 (Day 2 #2): the update lives on the Orbit server the app is connected to
 // (`/api/app-update`, uploaded by whoever runs it) and is signed on the PC that builds the installer; the app only
 // accepts an update whose signature matches a key built into it (`update-config.json`), whatever the server says.
 // 0.82.2 (a tester: "clicking install now does nothing"): Electron's fs looks inside any path ending in .asar, so the
@@ -45,16 +45,39 @@ function signedPayload(payload) {
   if (typeof notes !== 'string' || notes.length > MAX_NOTES) throw new Error('Invalid update notes');
   return Buffer.from(JSON.stringify({ version, sha256, size, notes }));
 }
-/** Checks a signed manifest ({ payload, signature }) against the trusted keys; returns the payload. */
-function verifyManifest(raw, keys) {
+/** Throws unless `raw` is { payload, signature } and the signature over `bytesOf(payload)` is by a trusted key. */
+function checkSigned(raw, keys, bytesOf, shapeError, signatureError) {
   if (!raw || typeof raw !== 'object' || Object.keys(raw).sort().join(',') !== 'payload,signature')
-    throw new Error('Invalid signed update manifest');
-  const bytes = signedPayload(raw.payload);
+    throw new Error(shapeError);
+  const bytes = bytesOf(raw.payload);
   const signature = typeof raw.signature === 'string' && /^[A-Za-z0-9+/]{86}==$/.test(raw.signature)
     ? Buffer.from(raw.signature, 'base64')
     : null;
-  if (!signature || !keys.some((key) => verify(null, bytes, key, signature)))
-    throw new Error('Update signature is invalid');
+  if (!signature || !keys.some((key) => verify(null, bytes, key, signature))) throw new Error(signatureError);
+}
+/** Checks a signed manifest ({ payload, signature }) against the trusted keys; returns the payload. */
+function verifyManifest(raw, keys) {
+  checkSigned(raw, keys, signedPayload, 'Invalid signed update manifest', 'Update signature is invalid');
+  const { version, sha256, size, notes } = raw.payload;
+  return { version, sha256, size, notes };
+}
+/**
+ * 1.1 (Linux app): the signed bytes of a Linux update — the AppImage, or the .deb. `kind` keeps a Windows installer's
+ * signature from passing as a Linux one, one Linux package from passing as the other, and the other way round (older
+ * apps refuse a manifest with a `kind` field).
+ */
+const LINUX_KINDS = Object.freeze({ appimage: 'linux-appimage', deb: 'linux-deb' });
+function signedLinuxPayload(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) || !Object.values(LINUX_KINDS).includes(payload.kind))
+    throw new Error('Invalid Linux update manifest');
+  const { kind, ...rest } = payload;
+  const { version, sha256, size, notes } = JSON.parse(signedPayload(rest).toString('utf8'));
+  return Buffer.from(JSON.stringify({ kind, version, sha256, size, notes }));
+}
+/** `linuxPackage`: 'appimage' or 'deb', the package this update must be for. */
+function verifyLinuxManifest(raw, keys, linuxPackage) {
+  checkSigned(raw, keys, signedLinuxPayload, 'Invalid signed Linux update', 'Linux update signature is invalid');
+  if (raw.payload.kind !== LINUX_KINDS[linuxPackage]) throw new Error('This update is for another Linux package');
   const { version, sha256, size, notes } = raw.payload;
   return { version, sha256, size, notes };
 }
@@ -76,13 +99,7 @@ function signedPatchPayload(payload) {
   return Buffer.from(JSON.stringify({ kind: 'app-patch', version, sha256, size, notes, shell }));
 }
 function verifyPatchManifest(raw, keys) {
-  if (!raw || typeof raw !== 'object' || Object.keys(raw).sort().join(',') !== 'payload,signature')
-    throw new Error('Invalid signed app patch');
-  const bytes = signedPatchPayload(raw.payload);
-  const signature = typeof raw.signature === 'string' && /^[A-Za-z0-9+/]{86}==$/.test(raw.signature)
-    ? Buffer.from(raw.signature, 'base64')
-    : null;
-  if (!signature || !keys.some((key) => verify(null, bytes, key, signature))) throw new Error('App patch signature is invalid');
+  checkSigned(raw, keys, signedPatchPayload, 'Invalid signed app patch', 'App patch signature is invalid');
   const { version, sha256, size, notes, shell } = raw.payload;
   return { version, sha256, size, notes, shell };
 }
@@ -138,16 +155,20 @@ function serverOrigin(origin) {
   return url.origin;
 }
 /** Asks the server for its update. `fetchImpl` carries the app's sign-in (the routes need it). */
-async function checkForUpdate(config, currentVersion, origin, fetchImpl = fetch) {
+/** `linuxPackage` (1.1): 'appimage' or 'deb' for the Linux app's own update; none for the Windows installer. */
+async function checkForUpdate(config, currentVersion, origin, fetchImpl = fetch, linuxPackage = null) {
   const keys = trustedKeys(config);
   if (!keys.length) return { status: 'unconfigured' };
-  const feed = `${serverOrigin(origin)}/api/app-update`;
+  const feed = `${serverOrigin(origin)}/api/app-update${linuxPackage ? `/${linuxPackage}` : ''}`;
   const response = await fetchImpl(feed, { redirect: 'error', signal: AbortSignal.timeout(15_000), cache: 'no-store' });
-  // No update published (or a server older than 0.60): nothing to do.
+  // No update published (or a server older than 0.60 — 1.1 for Linux): nothing to do.
   if (response.status === 404) return { status: 'current' };
   if (!response.ok) throw new Error('Could not ask the server for updates');
-  const release = verifyManifest(JSON.parse(await limitedText(response, MAX_MANIFEST_BYTES)), keys);
-  return compareVersions(release.version, currentVersion) > 0 ? { status: 'available', release } : { status: 'current' };
+  const raw = JSON.parse(await limitedText(response, MAX_MANIFEST_BYTES));
+  const release = linuxPackage ? verifyLinuxManifest(raw, keys, linuxPackage) : verifyManifest(raw, keys);
+  if (compareVersions(release.version, currentVersion) <= 0) return { status: 'current' };
+  // The .deb's installer (linux-update.cjs, as root) checks the signed file again itself.
+  return linuxPackage === 'deb' ? { status: 'available', release, manifest: raw } : { status: 'available', release };
 }
 async function verifyFile(file, release) {
   const handle = await fs.open(file, 'r');
@@ -168,6 +189,7 @@ async function verifyFile(file, release) {
   }
 }
 const installerName = (version) => `Orbit Setup ${version}.exe`;
+const linuxNames = { appimage: (version) => `Orbit-${version}.AppImage`, deb: (version) => `Orbit-${version}.deb` };
 /** Downloads the installer into `directory`; it's only kept (and returned) if its size and SHA-256 match. */
 async function downloadVerifiedUpdate(release, directory, origin, fetchImpl = fetch, onProgress = () => {}) {
   signedPayload(release);
@@ -220,6 +242,12 @@ const patchName = (version) => `Orbit App ${version}.asar.gz`;
 async function findUpdate(config, currentVersion, origin, fetchImpl, local) {
   const keys = trustedKeys(config);
   if (!keys.length) return { status: 'unconfigured' };
+  // 1.1: the Linux app updates whole, as its own package (`local.linuxPackage`): the AppImage is read-only inside,
+  // and the .deb belongs to the system's package manager.
+  if (local.linuxPackage) {
+    const found = await checkForUpdate(config, currentVersion, origin, fetchImpl, local.linuxPackage);
+    return found.status === 'available' ? { ...found, kind: local.linuxPackage } : found;
+  }
   try {
     const response = await fetchImpl(`${serverOrigin(origin)}/api/app-update/patch`, {
       redirect: 'error',
@@ -243,6 +271,13 @@ async function findUpdate(config, currentVersion, origin, fetchImpl, local) {
 }
 /** Downloads what `findUpdate` found; returns the verified file. */
 async function downloadUpdate(found, directory, origin, fetchImpl = fetch, onProgress = () => {}) {
+  if (found.kind in linuxNames) {
+    signedPayload(found.release);
+    const url = `${serverOrigin(origin)}/api/app-update/${found.kind}/file`;
+    const destination = path.join(directory, linuxNames[found.kind](found.release.version));
+    if (found.manifest) await fs.writeFile(`${destination}.json`, JSON.stringify(found.manifest));
+    return downloadVerified(found.release, destination, url, fetchImpl, onProgress);
+  }
   if (found.kind !== 'patch') return downloadVerifiedUpdate(found.release, directory, origin, fetchImpl, onProgress);
   signedPatchPayload(found.release);
   const url = `${serverOrigin(origin)}/api/app-update/patch/file`;
@@ -276,12 +311,44 @@ async function unpackPatch(file, destination) {
 async function removeOldInstallers(directory, currentVersion) {
   const names = await fs.readdir(directory).catch(() => []);
   for (const name of names) {
-    const version = /^Orbit Setup (.+)\.exe$/.exec(name)?.[1] ?? /^Orbit App (.+)\.asar\.gz$/.exec(name)?.[1];
+    const version =
+      /^Orbit Setup (.+)\.exe$/.exec(name)?.[1] ??
+      /^Orbit App (.+)\.asar\.gz$/.exec(name)?.[1] ??
+      /^Orbit-(.+)\.(?:AppImage|deb(?:\.json)?)$/.exec(name)?.[1];
     if (version && versionPattern.test(version) && compareVersions(version, currentVersion) <= 0)
       await fs.rm(path.join(directory, name), { force: true });
   }
 }
+/**
+ * 1.1 (Linux app): puts a verified AppImage in place of the running one (`target`, from $APPIMAGE). Copied next to it
+ * first and checked again there, then renamed over it in one step: the running Orbit keeps its old file open, and
+ * a half-copied AppImage never takes its place.
+ */
+async function installAppImage(file, target, release) {
+  const directory = path.dirname(target);
+  const temporary = path.join(directory, `.${path.basename(target)}.${randomUUID()}.part`);
+  try {
+    await fs.copyFile(file, temporary);
+    await fs.chmod(temporary, 0o755);
+    if (!(await verifyFile(temporary, release))) throw new Error('The update failed its check after it was copied');
+    await fs.rename(temporary, target);
+  } catch (error) {
+    await fs.rm(temporary, { force: true });
+    if (['EACCES', 'EPERM', 'EROFS'].includes(error.code))
+      throw new Error(
+        `Orbit can't replace itself in ${directory}. Move the Orbit AppImage to a folder of yours (your home folder, say) and try again.`,
+        { cause: error },
+      );
+    throw error;
+  }
+  return target;
+}
 module.exports = {
+  installAppImage,
+  linuxNames,
+  LINUX_KINDS,
+  signedLinuxPayload,
+  verifyLinuxManifest,
   compareVersions,
   checkForUpdate,
   downloadVerifiedUpdate,
@@ -295,6 +362,7 @@ module.exports = {
   unpackPatch,
   verifyPatchManifest,
   signedPayload,
+  trustedKeys,
   verifyFile,
   verifyManifest,
   installerName,

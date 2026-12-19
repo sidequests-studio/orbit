@@ -1,7 +1,7 @@
 // 0.60 (Day 2 #2): automatic app updates — the bell notes ("ready to install", "what's new") and, for whoever runs
 // the server, Settings → Help → App updates (publish a new installer with its signed update file).
 import { useEffect, useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { Upload } from 'lucide-react';
 import { api, ApiError, remove } from './api';
 import { addBellNote } from './bellNotes';
@@ -10,32 +10,80 @@ import { TOUCH_ONLY } from './desktop';
 
 type Published = { payload: { version: string; notes: string; size: number } };
 /** The published update, or null when nothing is published. */
-const fetchPublished = () =>
-  api<Published>('/app-update').catch((error) => {
+const fetchPublished = (path = '/app-update') =>
+  api<Published>(path).catch((error) => {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   });
 
-/** In a browser on a Windows PC (not the PC app itself, not a phone). */
-export const desktopAppOffered = () =>
-  !window.nexusDesktop && !TOUCH_ONLY && /Windows/.test(navigator.userAgent);
+/** 1.1 (Linux app): each desktop app a server publishes — its update file (`manifest`) and its installer (`file`). */
+const APPS = {
+  windows: { name: 'Windows', label: '', queryKey: ['app-update'], manifest: '/app-update', file: '/api/app-update/installer' },
+  deb: {
+    name: 'Linux .deb',
+    label: '.deb, for Ubuntu, Debian and Mint',
+    queryKey: ['app-update', 'deb'],
+    manifest: '/app-update/deb',
+    file: '/api/app-update/deb/file',
+  },
+  appimage: {
+    name: 'Linux AppImage',
+    label: 'AppImage, for other Linux',
+    queryKey: ['app-update', 'appimage'],
+    manifest: '/app-update/appimage',
+    file: '/api/app-update/appimage/file',
+  },
+};
+type DesktopApp = (typeof APPS)[keyof typeof APPS];
 
-/** 0.71.3 (the browser check-up): in a browser on a Windows PC, the PC app this server publishes. */
+const linuxBrowser = () => /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+/** In a browser on a Windows or (1.1) Linux PC (not the PC app itself, not a phone). */
+export const desktopAppOffered = () =>
+  !window.nexusDesktop && !TOUCH_ONLY && (/Windows/.test(navigator.userAgent) || linuxBrowser());
+/** 1.1: the system of this browser's computer, and the apps for it. */
+const appsHere = () =>
+  linuxBrowser() ? { system: 'Linux', apps: [APPS.deb, APPS.appimage] } : { system: 'Windows', apps: [APPS.windows] };
+
+/** The apps for this browser's computer that this server publishes (`invite`: for someone not signed in yet). */
+export function usePublishedApps(enabled: boolean, invite?: string) {
+  const { system, apps } = appsHere();
+  const published = useQueries({
+    queries: apps.map((app) => ({
+      queryKey: invite ? [...app.queryKey, 'invite', invite] : app.queryKey,
+      queryFn: () => (invite ? fetchPublished(`${app.manifest}?invite=${invite}`).catch(() => null) : fetchPublished(app.manifest)),
+      enabled,
+    })),
+  });
+  const ready = published.every((query) => query.isSuccess);
+  const found = apps.flatMap((app, index) => {
+    const release = published[index].data;
+    return release ? [{ ...app, release, href: invite ? `${app.file}?invite=${invite}` : app.file }] : [];
+  });
+  return { system, ready, found };
+}
+
+const megabytes = (release: Published) => (release.payload.size / 1024 ** 2).toFixed(0);
+
+/** 0.71.3 (the browser check-up): in a browser on a Windows (1.1: or Linux) PC, the PC app this server publishes. */
 export function GetDesktopApp() {
   const shown = desktopAppOffered();
-  const current = useQuery({ queryKey: ['app-update'], queryFn: fetchPublished, enabled: shown });
-  if (!shown || !current.isSuccess) return null;
+  const { system, ready, found } = usePublishedApps(shown);
+  if (!shown || !ready) return null;
   return (
     <>
       <h3>Get the desktop app</h3>
-      {current.data ? (
+      {found.length ? (
         <>
           <p className="settings-help">
-            Orbit for Windows: push-to-talk and shortcuts that work while a game is in front, and it updates itself.
+            Orbit for {system}: push-to-talk and shortcuts that work while a game is in front, and it updates itself.
+            {system === 'Linux' && ' An AppImage needs "Allow running as a program" (its Properties) before it opens.'}
           </p>
-          <a className="secondary-button" href="/api/app-update/installer" download>
-            Download Orbit {current.data.payload.version} ({(current.data.payload.size / 1024 ** 2).toFixed(0)} MB)
-          </a>
+          {found.map((app) => (
+            <a key={app.file} className="secondary-button" href={app.href} download>
+              Download Orbit {app.release.payload.version}
+              {app.label && ` (${app.label})`} ({megabytes(app.release)} MB)
+            </a>
+          ))}
         </>
       ) : (
         <p className="settings-help">This server hasn't published the desktop app yet.</p>
@@ -43,6 +91,9 @@ export function GetDesktopApp() {
     </>
   );
 }
+
+const publishedText = (app: DesktopApp, published: Published | null | undefined) =>
+  `${app.name}: ${published ? `Orbit ${published.payload.version} (${Math.round(published.payload.size / 1048576)} MB).` : 'nothing published.'}`;
 
 /** Shows the desktop app's update as notes under the bell. */
 export function useUpdateNotes() {
@@ -75,7 +126,10 @@ export function useUpdateNotes() {
 /** `publisher`: shown to someone the owner made a publisher (Settings → Help), not to the owner. */
 export function AppUpdatesOwner({ publisher = false }: { publisher?: boolean }) {
   const queryClient = useQueryClient();
-  const current = useQuery({ queryKey: ['app-update'], queryFn: fetchPublished });
+  const apps = [APPS.windows, APPS.deb, APPS.appimage];
+  const published = useQueries({
+    queries: apps.map((app) => ({ queryKey: app.queryKey, queryFn: () => fetchPublished(app.manifest) })),
+  });
   const installer = useRef<HTMLInputElement>(null);
   const manifest = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -83,7 +137,7 @@ export function AppUpdatesOwner({ publisher = false }: { publisher?: boolean }) 
   const publish = async () => {
     const exe = installer.current?.files?.[0];
     const json = manifest.current?.files?.[0];
-    if (!exe || !json) return setMessage('Choose the installer (.exe) and its update file (.json).');
+    if (!exe || !json) return setMessage('Choose the installer (.exe, .deb or .AppImage) and its update file (.json).');
     setMessage('');
     setProgress(0);
     const form = new FormData();
@@ -120,10 +174,10 @@ export function AppUpdatesOwner({ publisher = false }: { publisher?: boolean }) 
       setProgress(null);
     }
   };
-  const withdraw = async () => {
+  const withdraw = async (path: string) => {
     setMessage('');
     try {
-      await remove('/app-update');
+      await remove(path);
       await queryClient.invalidateQueries({ queryKey: ['app-update'] });
       setMessage('The update is no longer offered. Apps that already have it keep it.');
     } catch (error) {
@@ -135,20 +189,18 @@ export function AppUpdatesOwner({ publisher = false }: { publisher?: boolean }) 
       <h3>{publisher ? 'Publish an update' : 'App updates'}</h3>
       <p className="settings-help">
         {publisher ? 'The person who runs this server made you a publisher' : 'You run this server'}, so you publish
-        new versions of the desktop app: the installer (Orbit Setup ….exe) and its
+        new versions of the desktop app: the installer (Orbit Setup ….exe; for Linux Orbit-….deb or Orbit-….AppImage) and its
         update file (Orbit-…-update.json) that come with each version. Everyone's Orbit downloads it by itself and
         only installs it if its signature is right.
       </p>
       <p className="settings-help" role="status">
-        {current.isPending
+        {published.some((query) => query.isPending)
           ? 'Reading what is published…'
-          : current.data
-            ? `Published now: Orbit ${current.data.payload.version} (${Math.round(current.data.payload.size / 1048576)} MB).`
-            : 'No update is published.'}
+          : apps.map((app, index) => publishedText(app, published[index].data)).join(' ')}
       </p>
       <label className="field">
-        <span>INSTALLER (.EXE)</span>
-        <input ref={installer} type="file" accept=".exe" />
+        <span>INSTALLER (.EXE, .DEB OR .APPIMAGE)</span>
+        <input ref={installer} type="file" accept=".exe,.deb,.AppImage" />
       </label>
       <label className="field">
         <span>UPDATE FILE (.JSON)</span>
@@ -168,10 +220,18 @@ export function AppUpdatesOwner({ publisher = false }: { publisher?: boolean }) 
         <Button className="primary-button" disabled={progress !== null} onClick={() => void publish()}>
           <Upload size={16} /> Publish update
         </Button>
-        {current.data && (
-          <Button className="secondary-button" disabled={progress !== null} onClick={() => void withdraw()}>
-            Stop offering it
-          </Button>
+        {apps.map(
+          (app, index) =>
+            published[index].data && (
+              <Button
+                key={app.manifest}
+                className="secondary-button"
+                disabled={progress !== null}
+                onClick={() => void withdraw(app.manifest)}
+              >
+                Stop offering the {app.name} app
+              </Button>
+            ),
         )}
       </div>
     </section>

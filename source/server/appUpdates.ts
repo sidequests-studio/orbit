@@ -1,4 +1,4 @@
-import { createHash, createPublicKey, randomUUID } from 'node:crypto';
+import { createHash, createPublicKey, randomUUID, type KeyObject } from 'node:crypto';
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,7 +6,7 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import updateConfig from '../electron/update-config.json' with { type: 'json' };
-import updates from '../electron/updates.cjs';
+import updates, { type LinuxPackage } from '../electron/updates.cjs';
 
 /**
  * 0.60 (Day 2 #2): automatic app updates. Whoever runs the server uploads a new installer with its signed update file
@@ -36,22 +36,40 @@ export function registerAppUpdates(
     patchDir?: string;
   },
 ) {
-  const folder = join(options.dataDir, 'app-update');
-  const manifestFile = join(folder, 'manifest.json');
-  const installerFile = join(folder, 'installer.exe');
   const keys = (options.publicKeys ?? (updateConfig as { publicKeys: string[] }).publicKeys).map((pem) =>
     createPublicKey(pem),
   );
   const fail = (statusCode: number, message: string): never => {
     throw Object.assign(new Error(message), { statusCode });
   };
-  const published = (): Manifest | null => {
-    if (!existsSync(manifestFile) || !existsSync(installerFile)) return null;
-    return JSON.parse(readFileSync(manifestFile, 'utf8')) as Manifest;
+  // 1.1 (Linux app): a slot for each system's app — the Windows installer and the Linux AppImage, each with its own
+  // signed update file. Which one an upload goes to is in its signed update file (`kind`), not in what anyone says.
+  type Verify = (raw: unknown, keys: KeyObject[]) => Manifest['payload'];
+  const slot = (folder: string, file: string, verify: Verify, name: (version: string) => string) => ({
+    folder,
+    manifestFile: join(folder, 'manifest.json'),
+    file: join(folder, file),
+    verify,
+    name,
+  });
+  const windows = slot(join(options.dataDir, 'app-update'), 'installer.exe', updates.verifyManifest, (version) => `Orbit Setup ${version}.exe`);
+  const linuxSlot = (linuxPackage: LinuxPackage, file: string, name: (version: string) => string) =>
+    slot(join(options.dataDir, 'app-update', linuxPackage), file, (raw, trusted) => updates.verifyLinuxManifest(raw, trusted, linuxPackage), name);
+  const appimage = linuxSlot('appimage', 'Orbit.AppImage', (version) => `Orbit-${version}-linux-x86_64.AppImage`);
+  const deb = linuxSlot('deb', 'Orbit.deb', (version) => `Orbit-${version}-linux-amd64.deb`);
+  type Slot = typeof windows;
+  /** Which slot an update file belongs to: the one its signed `kind` names (none: the Windows installer). */
+  const slotOf = (manifest: unknown) => {
+    const kind = (manifest as { payload?: { kind?: unknown } } | null)?.payload?.kind;
+    return kind === updates.LINUX_KINDS.appimage ? appimage : kind === updates.LINUX_KINDS.deb ? deb : windows;
   };
-  const verified = (manifest: unknown) => {
+  const published = (target: Slot): Manifest | null => {
+    if (!existsSync(target.manifestFile) || !existsSync(target.file)) return null;
+    return JSON.parse(readFileSync(target.manifestFile, 'utf8')) as Manifest;
+  };
+  const verified = (target: Slot, manifest: unknown) => {
     try {
-      return updates.verifyManifest(manifest, keys) as Manifest['payload'];
+      return target.verify(manifest, keys);
     } catch (error) {
       return fail(400, error instanceof Error ? `This update file was refused: ${error.message}` : 'Invalid update file');
     }
@@ -90,34 +108,47 @@ export function registerAppUpdates(
     },
   );
 
-  // The signed update file (version, size, SHA-256, what's new). 404 = nothing published.
-  app.get('/api/app-update', async (request) => {
-    if (!options.guest?.(request)) options.user(request);
-    return published() ?? fail(404, 'No app update has been published on this server');
-  });
-
-  app.get(
-    '/api/app-update/installer',
-    { config: { rateLimit: { max: 20, timeWindow: '1 hour', keyGenerator: options.rateKey } } },
-    async (request, reply) => {
+  // The signed update file (version, size, SHA-256, what's new), and its installer. 404 = nothing published.
+  for (const [base, fileRoute, target] of [
+    ['/api/app-update', 'installer', windows],
+    ['/api/app-update/appimage', 'file', appimage],
+    ['/api/app-update/deb', 'file', deb],
+  ] as const) {
+    app.get(base, async (request) => {
       if (!options.guest?.(request)) options.user(request);
-      const manifest = published() ?? fail(404, 'No app update has been published on this server');
-      reply
-        .header('Content-Type', 'application/octet-stream')
-        .header('Content-Length', statSync(installerFile).size)
-        .header('Content-Disposition', `attachment; filename="Orbit Setup ${manifest.payload.version}.exe"`);
-      return reply.send(createReadStream(installerFile));
-    },
-  );
+      return published(target) ?? fail(404, 'No app update has been published on this server');
+    });
+    app.get(
+      `${base}/${fileRoute}`,
+      { config: { rateLimit: { max: 20, timeWindow: '1 hour', keyGenerator: options.rateKey } } },
+      async (request, reply) => {
+        if (!options.guest?.(request)) options.user(request);
+        const manifest = published(target) ?? fail(404, 'No app update has been published on this server');
+        reply
+          .header('Content-Type', 'application/octet-stream')
+          .header('Content-Length', statSync(target.file).size)
+          .header('Content-Disposition', `attachment; filename="${target.name(manifest.payload.version)}"`);
+        return reply.send(createReadStream(target.file));
+      },
+    );
+    app.delete(base, async (request) => {
+      if (!options.publisher(options.user(request)))
+        fail(403, 'Only the person who runs this server, or a publisher they chose, publishes app updates');
+      rmSync(target.manifestFile, { force: true });
+      rmSync(target.file, { force: true });
+      return { ok: true };
+    });
+  }
 
   // The owner and publishers: multipart with the field `manifest` (the update .json text) first, then the file `installer`.
   app.post('/api/app-update', async (request) => {
     if (!options.publisher(options.user(request)))
       fail(403, 'Only the person who runs this server, or a publisher they chose, publishes app updates');
-    mkdirSync(folder, { recursive: true });
+    mkdirSync(windows.folder, { recursive: true });
     let manifest: Manifest | null = null;
     let release: ReturnType<typeof verified> | null = null;
-    const temporary = join(folder, `.upload-${randomUUID()}`);
+    let target = windows;
+    const temporary = join(windows.folder, `.upload-${randomUUID()}`);
     try {
       // 0.81.1 (security): uploads take no fields by default; this route reads its one `manifest` field, capped
       // just past the size it accepts so a bigger one still reads "too large".
@@ -130,7 +161,8 @@ export function registerAppUpdates(
           } catch {
             fail(400, 'The update file is not valid JSON');
           }
-          release = verified(manifest);
+          target = slotOf(manifest);
+          release = verified(target, manifest);
         } else if (part.type === 'file' && part.fieldname === 'installer') {
           if (!release) fail(400, 'Send the update file before the installer');
           const hash = createHash('sha256');
@@ -151,22 +183,16 @@ export function registerAppUpdates(
             fail(400, "This installer doesn't belong to that update file (its size or SHA-256 differs)");
         }
       }
-      if (!manifest || !release || !existsSync(temporary)) fail(400, 'Choose the installer (.exe) and its update file (.json)');
+      if (!manifest || !release || !existsSync(temporary))
+        fail(400, 'Choose the installer (.exe or .AppImage) and its update file (.json)');
       // Installer first, then the file that announces it: an app never sees a manifest without its installer.
-      rmSync(manifestFile, { force: true });
-      renameSync(temporary, installerFile);
-      await writeFile(manifestFile, JSON.stringify(manifest));
+      mkdirSync(target.folder, { recursive: true });
+      rmSync(target.manifestFile, { force: true });
+      renameSync(temporary, target.file);
+      await writeFile(target.manifestFile, JSON.stringify(manifest));
       return { version: release!.version };
     } finally {
       rmSync(temporary, { force: true });
     }
-  });
-
-  app.delete('/api/app-update', async (request) => {
-    if (!options.publisher(options.user(request)))
-      fail(403, 'Only the person who runs this server, or a publisher they chose, publishes app updates');
-    rmSync(manifestFile, { force: true });
-    rmSync(installerFile, { force: true });
-    return { ok: true };
   });
 }

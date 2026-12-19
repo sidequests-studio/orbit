@@ -4,9 +4,9 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { useSettingsSection } from './settingsDraft';
 import { LoadingSpot } from './OrbitBrand';
-import { DEVICE } from './device';
+import { DEVICE, LINUX } from './device';
 
-// 0.80.2: a Mac keeps Orbit in its menu bar and has no Windows startup.
+// 0.80.2: a Mac keeps Orbit in its menu bar and has no Windows startup. 1.1: Linux starts it from its login entries.
 const MAC = DEVICE === 'Mac';
 
 /** What Settings saves: the two switches, plus the games switch when this app has it. */
@@ -102,7 +102,11 @@ export function DesktopSettings() {
               disabled={busy || !shown.startupSupported}
               onChange={(event) => void change({ ...shown, startup: event.target.checked })}
             />
-            {MAC ? 'Start Orbit when I log in to this Mac' : 'Start Orbit when I sign in to Windows'}
+            {MAC
+              ? 'Start Orbit when I log in to this Mac'
+              : LINUX
+                ? 'Start Orbit when I log in to this computer'
+                : 'Start Orbit when I sign in to Windows'}
           </label>
           {/* 0.57 (#1): older apps don't have it. 0.58 (session 2 #7): its own setting, named for what it does. */}
           {shown.games !== undefined && (
@@ -145,8 +149,10 @@ export function DesktopSettings() {
           {!shown.startupSupported && (
             <p className="settings-help">
               {MAC
-                ? 'Starting Orbit when you log in works in the Windows app for now.'
-                : 'Windows startup is available in the installed app.'}
+                ? 'Starting Orbit when you log in works in the Windows and Linux apps for now.'
+                : LINUX
+                  ? 'Starting Orbit when you log in is available in the installed app.'
+                  : 'Windows startup is available in the installed app.'}
             </p>
           )}
         </>
@@ -220,8 +226,10 @@ export function UpdateSettings() {
     ? 'Reading update status…'
     : state.status === 'unsupported'
       ? MAC
-        ? 'Automatic updates work in the Windows app. On a Mac, install each new Orbit by hand.'
-        : 'Automatic updates work in the installed Windows app.'
+        ? 'Automatic updates work in the Windows and Linux apps. On a Mac, install each new Orbit by hand.'
+        : LINUX
+          ? 'Automatic updates work in the Orbit AppImage. With the .deb, install each new version by hand.'
+          : 'Automatic updates work in the installed Windows app.'
       : state.status === 'no-server'
         ? 'Automatic updates come from an online Orbit server. On "this computer" they are off.'
         : state.status === 'unconfigured'

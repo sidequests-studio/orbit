@@ -4,7 +4,7 @@ Orbit is a free, open-source chat app you host yourself: servers with text and v
 messages, voice and video calls with screen sharing, all end-to-end encrypted. You run one Orbit server, on a small
 cloud machine or a computer you control, and everyone in your group connects to it. Nothing goes through us.
 
-It runs on **Windows**, **Mac**, **Android**, **iPhone** and in any modern **browser**.
+It runs on **Windows**, **Mac**, **Linux**, **Android**, **iPhone** and in any modern **browser**.
 
 ## Quick start
 
@@ -14,13 +14,15 @@ It runs on **Windows**, **Mac**, **Android**, **iPhone** and in any modern **bro
   account.
 - **Setting up Orbit for a company, a school or a group?** Follow the [step-by-step guide](GUIDE.md). It's for
   someone comfortable with a Linux server, a domain name and HTTPS.
-- **Just looking?** Install the Windows app and choose **Use this computer**: a private Orbit on that PC only.
+- **Just looking?** Install the Windows or Linux app and choose **Use this computer**: a private Orbit on that PC
+  only.
 
 ## How it works
 
 ```
   Windows app ──┐
-  Mac app ──────┤                              ┌─ accounts, messages and files (one database)
+  Mac app ──────┤
+  Linux app ────┤                              ┌─ accounts, messages and files (one database)
   Browser ──────┼── https://your.address ──▶ Orbit server
   Android app ──┤                              └─ LiveKit media server (voice, video, screen sharing)
   iPhone app ───┘
@@ -61,6 +63,8 @@ Get the newest version from the [latest release](https://github.com/sidequests-s
 |---|---|
 | `Orbit Setup <version>.exe` | The Windows app. Uninstall it any time from Windows Settings → Apps → Orbit. |
 | `Orbit-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | The Mac app (Apple chip / Intel). |
+| `Orbit-<version>-linux-amd64.deb` | The Linux app for Ubuntu, Debian, Mint and Pop!_OS (64-bit PC). |
+| `Orbit-<version>-linux-x86_64.AppImage` | The Linux app for other systems, such as Fedora, Arch or openSUSE: one file, nothing to install. |
 | `Orbit-<version>.apk` | The Android app. |
 | `Orbit-<version>.ipa` | The iPhone app. |
 | `Orbit-<version>-cloud-server.zip` | The server, for whoever runs Orbit for a group ([guide](GUIDE.md)). |
@@ -74,6 +78,10 @@ Orbit isn't in the app stores and its apps aren't code-signed yet, so each syste
 - **Windows** may say "Windows protected your PC": choose **More info → Run anyway**. We've applied for free code
   signing; see [Code signing policy](#code-signing-policy).
 - **Mac:** open the app, then allow it in **System Settings → Privacy & Security → Open Anyway**.
+- **Linux:** install the `.deb` with your software installer, or `sudo apt install ./Orbit-<version>-linux-amd64.deb`.
+  For the AppImage, allow it to run as a program (its **Properties**, or `chmod +x`), then open it. On Ubuntu
+  24.04 and newer, use the `.deb`: Ubuntu blocks the AppImage's sandbox. Both update themselves; the `.deb` asks for
+  your password before each update.
 - **Android:** allow your browser or file manager to install apps when Android asks.
 - **iPhone:** install the `.ipa` with a sideloading app such as AltStore or Sideloadly, signed with your own Apple
   ID. With a free Apple ID, the app has to be refreshed every 7 days.
@@ -99,8 +107,8 @@ set up for one server. A server's admin can build an Android app for their own s
 
 Follow the [step-by-step guide](GUIDE.md). The exact server commands are in the
 [cloud deployment guide](source/docs/cloud-deployment.md), and [source/README.md](source/README.md) covers settings,
-backups and restores. The Windows app can also be its own server ("Use this computer"), but only for that PC: it's
-for trying Orbit out.
+backups and restores. The Windows and Linux apps can also be their own server ("Use this computer"), but only for
+that PC: it's for trying Orbit out.
 
 ## Build from source
 
@@ -113,8 +121,11 @@ powershell -File ops/livekit/install.ps1   # the pinned LiveKit media server (ch
 pnpm package:win              # the Windows installer in source/release/
 ```
 
-Tests: `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:e2e`. Windows releases are built by
-[GitHub Actions](.github/workflows/windows-release.yml) from this repository.
+On Linux (64-bit PC), `sh ops/livekit/install.sh` then `pnpm package:linux` makes the AppImage and the `.deb`.
+
+Tests: `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:e2e`. Releases are built by GitHub Actions from
+this repository: [Windows](.github/workflows/windows-release.yml), [Linux](.github/workflows/linux.yml) and
+[Mac, iPhone](.github/workflows/apple.yml).
 
 ## Contributing
 

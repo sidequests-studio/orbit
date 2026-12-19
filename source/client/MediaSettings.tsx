@@ -34,10 +34,11 @@ import { Select } from './pickers';
 import { TOUCH_ONLY } from './desktop';
 import { OVERLAY_PLACES, TalkOverlayList } from './Popout';
 import type { User } from '../shared/types';
-import { DEVICE, onThisDevice } from './device';
+import { DEVICE, LINUX, onThisDevice } from './device';
 
 /** 0.80.2: the keys that make a shortcut work in other apps, by their names on this device. */
-const MODIFIER_KEYS = DEVICE === 'Mac' ? 'Ctrl, Option or Cmd' : 'Ctrl, Alt or the Windows key';
+const MODIFIER_KEYS =
+  DEVICE === 'Mac' ? 'Ctrl, Option or Cmd' : LINUX ? 'Ctrl, Alt or Super' : 'Ctrl, Alt or the Windows key';
 
 // Push-to-talk and the shortcuts. Inside Settings they're drafts like everything else (saved as you go, 0.66.1).
 type InstantPreference =

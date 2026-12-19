@@ -81,7 +81,7 @@ async function openStored(stored: StoredKey): Promise<CryptoKey | null> {
   if (stored.kind === 'browser') return stored.key;
   const unprotect = vault()?.unprotectSecret;
   if (!unprotect)
-    throw new Error('This device’s key is locked by Windows: only Orbit’s desktop app opens it.');
+    throw new Error('This device’s key is locked by the computer: only Orbit’s desktop app opens it.');
   const raw = await unprotect(stored.blob);
   return raw ? importRaw(fromBase64(raw)) : null;
 }

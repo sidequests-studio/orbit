@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from './api';
-import { desktopAppOffered } from './appUpdates';
+import { desktopAppOffered, usePublishedApps } from './appUpdates';
 import { confirmAction } from './overlays';
 import { joinWithInvite } from './ServerAccess';
 import { useUI } from './store';
@@ -63,11 +63,7 @@ export function InviteBanner() {
     retry: false,
   });
   // Signed out, the server lets the PC app out only with a valid invite in the address.
-  const app = useQuery({
-    queryKey: ['app-update', code],
-    queryFn: () => api<{ payload: { version: string } }>(`/app-update?invite=${code}`).catch(() => null),
-    enabled: !!code && desktopAppOffered(),
-  });
+  const desktop = usePublishedApps(!!code && desktopAppOffered(), code ?? '');
   if (!code || invite.isPending) return null;
   if (!invite.data)
     return (
@@ -91,11 +87,12 @@ export function InviteBanner() {
         </div>
       </div>
       <p>Sign in or create an account below, here in the browser — you'll join right after.</p>
-      {app.data && (
-        <a className="secondary-button full" href={`/api/app-update/installer?invite=${code}`} download>
-          Download Orbit for Windows
+      {desktop.found.map((app) => (
+        <a key={app.file} className="secondary-button full" href={app.href} download>
+          Download Orbit for {desktop.system}
+          {app.label && ` (${app.label})`}
         </a>
-      )}
+      ))}
       <small>Already have Orbit? Paste this link in the app: + → Invite code.</small>
     </section>
   );

@@ -1,10 +1,12 @@
 {
   "name": "nexus-local",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
   "description": "A local-first desktop communications app",
+  "homepage": "https://github.com/sidequests-studio/orbit",
+  "desktopName": "orbit.desktop",
   "main": "electron/main.cjs",
   "scripts": {
     "postinstall": "node node_modules/electron/install.js",
@@ -21,6 +23,7 @@
     "verify:livekit": "node scripts/verify-livekit.mjs",
     "package:win": "pnpm verify:livekit && pnpm build && electron-builder --win nsis",
     "package:mac": "pnpm build && electron-builder --mac",
+    "package:linux": "pnpm verify:livekit && pnpm build && electron-builder --linux",
     "package:source": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-source.ps1",
     "package:cloud-server": "pnpm build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-cloud-server.ps1",
     "backup": "node scripts/backup.mjs",
@@ -88,6 +91,61 @@
         "NSMicrophoneUsageDescription": "Orbit uses the microphone for voice chats and calls.",
         "NSCameraUsageDescription": "Orbit uses the camera for video calls."
       }
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Orbit-${version}-linux-${arch}.${ext}",
+      "executableName": "orbit",
+      "syncDesktopName": true,
+      "icon": "assets/orbit.png",
+      "category": "Network;Chat;InstantMessaging",
+      "synopsis": "Self-hosted chat, voice and video",
+      "maintainer": "The Orbit authors",
+      "vendor": "The Orbit authors",
+      "extraResources": [
+        {
+          "from": "ops/livekit/vendor/linux-x64",
+          "to": "livekit",
+          "filter": [
+            "livekit-server",
+            "LICENSE"
+          ]
+        },
+        { "from": "node_modules/electron/dist/LICENSE", "to": "LICENSE.electron.txt" },
+        { "from": "node_modules/electron/dist/LICENSES.chromium.html", "to": "LICENSES.chromium.html" }
+      ]
+    },
+    "deb": {
+      "packageName": "orbit",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libasound2",
+        "libgbm1"
+      ],
+      "recommends": [
+        "gnome-keyring | kwalletmanager"
+      ]
     },
     "nsis": {
       "include": "installer-ui/installer.nsh"

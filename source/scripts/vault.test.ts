@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { expect, test } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { protectSecret, unprotectSecret } = require('../electron/vault.cjs') as {
+const { protectSecret, systemProtection, unprotectSecret } = require('../electron/vault.cjs') as {
+  systemProtection: (storage: unknown, platform: string) => { isEncryptionAvailable(): boolean };
   protectSecret: (storage: unknown, origin: string, text: string) => string | null;
   unprotectSecret: (storage: unknown, origin: string, blob: string) => string | null;
 };
@@ -37,4 +38,14 @@ test('without Windows protection nothing is locked, and odd input is refused', (
   expect(() => protectSecret(account('me'), 'https://orbit.example', '')).toThrow();
   expect(() => protectSecret(account('me'), 'https://orbit.example', 'x'.repeat(5000))).toThrow();
   expect(() => unprotectSecret(account('me'), 'https://orbit.example', 42 as unknown as string)).toThrow();
+});
+
+test("1.1 (Linux app): without a keyring (Electron's built-in password) nothing counts as locked", () => {
+  const plain = { ...account('me'), getSelectedStorageBackend: () => 'basic_text' };
+  const keyring = { ...account('me'), getSelectedStorageBackend: () => 'gnome_libsecret' };
+  expect(protectSecret(systemProtection(plain, 'linux'), 'https://orbit.example', 'secret')).toBeNull();
+  expect(systemProtection(keyring, 'linux').isEncryptionAvailable()).toBe(true);
+  expect(protectSecret(systemProtection(keyring, 'linux'), 'https://orbit.example', 'secret')).toBeTruthy();
+  // Windows and macOS keep their own protection as it is.
+  expect(systemProtection(plain, 'win32')).toBe(plain);
 });

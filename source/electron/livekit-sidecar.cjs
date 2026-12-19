@@ -31,11 +31,26 @@ const dpapiScript = [
   '  [Console]::Out.Write([System.Text.Encoding]::UTF8.GetString($result))',
   "} else { throw 'Invalid DPAPI operation' }",
 ].join('; ');
-const PIN = Object.freeze({
-  version: '1.13.7',
-  archiveSha256: 'e539e7d2f75807b9c9202cd2a0bf2cb3d52fc4c52978a6953e0f47bc339fe77f',
-  executableSha256: '951f9466cd4450b3c3c7f1a5830a05a9bb97cc11d93cf1be9ebcd3b47cc316d1',
+// 1.1 (Linux app): the pinned official release for each system whose app runs its own call server ("This computer").
+// archiveSha256 is LiveKit's published checksum; executableSha256 is of the server inside it.
+const BUILDS = Object.freeze({
+  'win32-x64': Object.freeze({
+    folder: 'win32-x64',
+    executable: 'livekit-server.exe',
+    archiveSha256: 'e539e7d2f75807b9c9202cd2a0bf2cb3d52fc4c52978a6953e0f47bc339fe77f',
+    executableSha256: '951f9466cd4450b3c3c7f1a5830a05a9bb97cc11d93cf1be9ebcd3b47cc316d1',
+  }),
+  'linux-x64': Object.freeze({
+    folder: 'linux-x64',
+    executable: 'livekit-server',
+    archiveSha256: '6634aeeb2fb1366b6723708ae4320b9d5408106a4c63457c5e845ae3979c90e2',
+    executableSha256: '7827d8be422458b7dd9fe6302764232deabab7c0193b60357bcb4649df2dadc5',
+  }),
 });
+const PIN = Object.freeze({ version: '1.13.7', builds: BUILDS });
+/** This system's pinned build, or null where the app has no call server of its own (a Mac). */
+const pinnedBuild = (platform = process.platform, arch = process.arch) =>
+  BUILDS[`${platform}-${arch}`] ?? null;
 
 function validatePort(value, label) {
   if (!Number.isInteger(value) || value < 1024 || value > 65535) {
@@ -94,13 +109,11 @@ async function sha256File(filePath) {
   return hash.digest('hex');
 }
 
-async function verifyPinnedBinary(binaryPath) {
-  if (process.platform !== 'win32' || process.arch !== 'x64') {
-    throw new Error('The bundled LiveKit sidecar currently supports Windows x64 only');
-  }
+async function verifyPinnedBinary(binaryPath, build = pinnedBuild()) {
+  if (!build) throw new Error('The bundled LiveKit sidecar supports Windows x64 and Linux x64 only');
   const stats = await fs.lstat(binaryPath);
   if (!stats.isFile() || stats.isSymbolicLink()) throw new Error('LiveKit binary must be a regular file');
-  if ((await sha256File(binaryPath)) !== PIN.executableSha256) {
+  if ((await sha256File(binaryPath)) !== build.executableSha256) {
     throw new Error(`LiveKit binary does not match the pinned v${PIN.version} release`);
   }
   return binaryPath;
@@ -355,9 +368,11 @@ async function healthy(httpUrl) {
 async function startLocalLiveKit(options) {
   if (!options?.dataDir) throw new Error('LiveKit dataDir is required');
   const network = validateOptions(options);
-  const binaryDir = options.binaryDir ?? path.join(__dirname, '..', 'ops', 'livekit', 'vendor', 'win32-x64');
-  const binaryPath = path.join(binaryDir, 'livekit-server.exe');
-  await verifyPinnedBinary(binaryPath);
+  const build = pinnedBuild();
+  if (!build) throw new Error('The bundled LiveKit sidecar supports Windows x64 and Linux x64 only');
+  const binaryDir = options.binaryDir ?? path.join(__dirname, '..', 'ops', 'livekit', 'vendor', build.folder);
+  const binaryPath = path.join(binaryDir, build.executable);
+  await verifyPinnedBinary(binaryPath, build);
   await assertTcpPortFree(network.port, network.bindHost);
   await assertTcpPortFree(network.tcpPort, '0.0.0.0');
   await assertUdpPortFree(network.udpPort);
@@ -439,6 +454,7 @@ async function startLocalLiveKit(options) {
 
 module.exports = {
   PIN,
+  pinnedBuild,
   renderLiveKitConfig,
   sha256File,
   verifyPinnedBinary,

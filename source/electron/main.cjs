@@ -24,9 +24,10 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { startLocalLiveKit } = require('./livekit-sidecar.cjs');
 const { createGameDetector } = require('./game-detector.cjs');
-const { protectSecret, unprotectSecret } = require('./vault.cjs');
+const { protectSecret, systemProtection, unprotectSecret } = require('./vault.cjs');
 const { createMusicDetector } = require('./music-detector.cjs');
 const { createDesktopHelper } = require('./desktop-helper.cjs');
+const { createLinuxHelper, setAutostart } = require('./linux-desktop.cjs');
 const { createPushToTalk } = require('./push-to-talk.cjs');
 const { desktopBindHost } = require('./desktop-host.cjs');
 const { createRemoteMediaPermissionPrompt } = require('./remote-media-permission.cjs');
@@ -38,6 +39,8 @@ const { readDesktopPreferences, saveDesktopPreferences } = require('./desktop-pr
 const {
   compareVersions,
   downloadUpdate,
+  installAppImage,
+  linuxNames,
   findUpdate,
   installerName,
   patchName,
@@ -87,15 +90,19 @@ const withIcon = async (game) => {
   if (!gameIcons.has(game.exe))
     gameIcons.set(
       game.exe,
-      await app
-        .getFileIcon(game.exe, { size: 'normal' })
-        .then((image) => (image.isEmpty() ? null : image.toDataURL()))
-        .catch(() => null),
+      // shortcut: Linux has no icon inside a program (only the theme's generic one), so its games show none for now;
+      // Steam's own library pictures would do, once their place in Steam's folders settles.
+      process.platform === 'linux'
+        ? null
+        : await app
+            .getFileIcon(game.exe, { size: 'normal' })
+            .then((image) => (image.isEmpty() ? null : image.toDataURL()))
+            .catch(() => null),
     );
   return { key: game.key, name: game.name, storeUrl: game.storeUrl, icon: gameIcons.get(game.exe) };
 };
-// 0.63 (Day 3): one PowerShell for both detectors (each had its own, ~85 MB apiece).
-const desktopHelper = createDesktopHelper();
+// 0.63 (Day 3): one PowerShell for both detectors (each had its own, ~85 MB apiece). 1.1: on Linux, /proc and MPRIS.
+const desktopHelper = process.platform === 'linux' ? createLinuxHelper() : createDesktopHelper();
 const gameDetector = createGameDetector((game) => {
   void withIcon(game).then((value) => {
     // Another change may have come in while the icon was read; only the newest one is sent (0.60 bugs #1: the
@@ -178,7 +185,18 @@ async function finishWindowRecordings(win) {
   recordingStops.set(win.id, { nonce, resolve, promise });
   return promise;
 }
-const startupSupported = () => app.isPackaged && process.platform === 'win32';
+const startupSupported = () => app.isPackaged && ['win32', 'linux'].includes(process.platform);
+/** 1.1 (Linux app): what the login entry opens — the AppImage itself (the program inside it moves at each start). */
+const linuxProgram = () => process.env.APPIMAGE || process.execPath;
+/** 1.1 (Linux app): the package this Orbit came in — the AppImage, the .deb (installed in /opt/Orbit), or neither. */
+const linuxPackage = () =>
+  process.platform !== 'linux'
+    ? null
+    : process.env.APPIMAGE
+      ? 'appimage'
+      : path.dirname(process.execPath) === '/opt/Orbit'
+        ? 'deb'
+        : null;
 
 function showMainWindow() {
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -206,6 +224,9 @@ function updateSupported() {
   // Only the installed copy (its uninstaller sits next to it): the installer updates that folder, so a copy elsewhere
   // (like the OrbitRedesign test copy) would update the installed Orbit instead and open unchanged.
   // (By pattern: the packaged app's name is "nexus-local", the uninstaller is named after the product, "Orbit".)
+  // 1.1 (Linux app): the AppImage replaces itself; the .deb is installed by the system (it asks for the password).
+  if (process.platform === 'linux')
+    return linuxPackage() !== null && (app.isPackaged || process.env.ORBIT_TEST_UPDATES === '1');
   const installed =
     app.isPackaged && readdirSync(path.dirname(process.execPath)).some((name) => /^Uninstall .+\.exe$/i.test(name));
   return (installed || process.env.ORBIT_TEST_UPDATES === '1') && process.platform === 'win32';
@@ -214,6 +235,7 @@ const updatesFolder = () => path.join(app.getPath('userData'), 'updates');
 // 0.71.2: an app patch fits only this exact shell (worked out once per run); a patch that didn't go in isn't tried again.
 let ownShell = null;
 const updateLocal = {
+  linuxPackage: linuxPackage(),
   shell: () => (ownShell ??= shellOf(process.resourcesPath, process.versions.electron)),
   patchFailed: async (version) =>
     (await fsp.readFile(path.join(updatesFolder(), 'patch-failed.txt'), 'utf8').catch(() => '')).trim() === version,
@@ -267,10 +289,11 @@ async function waitingUpdate() {
   try {
     const saved = JSON.parse(await fsp.readFile(path.join(updatesFolder(), 'pending.json'), 'utf8'));
     // Before 0.71.2 the file held the installer's release itself.
-    const kind = saved.kind === 'patch' ? 'patch' : 'installer';
+    const kind = ['patch', 'appimage', 'deb'].includes(saved.kind) ? saved.kind : 'installer';
     const release = saved.release ?? saved;
     if (compareVersions(release.version, app.getVersion()) <= 0) return null;
-    const file = path.join(updatesFolder(), kind === 'patch' ? patchName(release.version) : installerName(release.version));
+    const name = { patch: patchName, ...linuxNames, installer: installerName }[kind](release.version);
+    const file = path.join(updatesFolder(), name);
     return (await verifyFile(file, release)) ? { file, release, kind } : null;
   } catch {
     return null;
@@ -278,6 +301,7 @@ async function waitingUpdate() {
 }
 /** Hands over to the update window and quits; the window installs the update and opens Orbit again. */
 async function installUpdate(update) {
+  if (update.kind === 'appimage' || update.kind === 'deb') return installLinuxUpdate(update);
   const folder = updatesFolder();
   const script = path.join(folder, 'orbit-updater.ps1');
   const logo = path.join(folder, 'orbit.png');
@@ -326,6 +350,45 @@ async function installUpdate(update) {
   );
   quitting = true;
   app.quit();
+}
+/**
+ * 1.1 (Linux app): the new AppImage takes the running one's place; a new .deb goes in through the system's installer,
+ * which asks for the password the way Windows asks before an installer runs. Then Orbit starts again.
+ */
+async function installLinuxUpdate(update) {
+  const target = update.kind === 'appimage' ? process.env.APPIMAGE : process.execPath;
+  if (!target || update.kind !== linuxPackage()) throw new Error('This update is for another Linux package');
+  if (update.kind === 'appimage') await installAppImage(update.file, target, update.release);
+  else await installDeb(update.file, update.release);
+  await fsp.writeFile(path.join(updatesFolder(), 'installed.json'), JSON.stringify(update.release));
+  quitting = true;
+  app.relaunch({ execPath: target, args: app.isPackaged ? [] : process.argv.slice(1) });
+  app.quit();
+}
+/**
+ * Installs a verified .deb as the system: pkexec asks for the password, then Orbit's own installer (root's, in
+ * /opt/Orbit) copies the update where only root can write and checks its signature again before installing it.
+ */
+async function installDeb(file, release) {
+  if (!(await verifyFile(file, release))) throw new Error('The update failed its check');
+  // Inside app.asar, root's in /opt/Orbit (Electron reads it as a folder, in node mode too). Not an extra copy in
+  // resources/: electron-builder leaves out of the app any file it also copies there.
+  const installer = path.join(__dirname, 'linux-update.cjs');
+  const args = ['/usr/bin/env', 'ELECTRON_RUN_AS_NODE=1', process.execPath, installer, file, `${file}.json`];
+  await new Promise((resolve, reject) =>
+    execFile('pkexec', args, { timeout: 15 * 60_000 }, (error, _stdout, stderr) => {
+      if (!error) return resolve();
+      console.error('The .deb update failed:', stderr || error.message);
+      // pkexec: 126 = the password box was closed, 127 = it wasn't accepted.
+      reject(
+        new Error(
+          [126, 127].includes(error.code)
+            ? 'The update wasn’t installed: the password wasn’t given.'
+            : 'The system’s installer couldn’t install the update. Try again, or install the new .deb by hand.',
+        ),
+      );
+    }),
+  );
 }
 /**
  * At start (with a window to show): an update that's waiting, or one the server has, goes in before Orbit opens.
@@ -505,7 +568,12 @@ function releaseWindowState(contentsId) {
 // on the user's PC with VALORANT running, at 1080p / 60: window capture 32–34 → 57 fps, whole screen 42–43 → 57 fps.
 // 0.61.2: WebRtcAV1HWEncode lets screen shares use the graphics card's AV1 encoder (client/useSfuCall.ts decides).
 // One enable-features switch replaces another: add any later feature to this same comma-separated list.
-app.commandLine.appendSwitch('enable-features', 'WebRtcAllowWgcUsingTexture,WebRtcAV1HWEncode');
+// 1.1 (Linux app): on Wayland the screen is shared through the desktop's portal (WebRTCPipeWireCapturer: the system
+// asks which screen) and the mute/deafen shortcuts are the desktop's own (GlobalShortcutsPortal).
+app.commandLine.appendSwitch(
+  'enable-features',
+  `WebRtcAllowWgcUsingTexture,WebRtcAV1HWEncode${process.platform === 'linux' ? ',WebRTCPipeWireCapturer,GlobalShortcutsPortal' : ''}`,
+);
 if (process.env.NEXUS_PROFILE_DIR) {
   const profileDir = path.resolve(process.env.NEXUS_PROFILE_DIR);
   mkdirSync(profileDir, { recursive: true });
@@ -552,7 +620,7 @@ async function startLocal() {
     ? path.resolve(process.env.NEXUS_LIVEKIT_BINARY_DIR)
     : app.isPackaged
       ? path.join(process.resourcesPath, 'livekit')
-      : path.join(__dirname, '..', 'ops', 'livekit', 'vendor', 'win32-x64');
+      : path.join(__dirname, '..', 'ops', 'livekit', 'vendor', `${process.platform}-${process.arch}`);
   let publicWsUrl;
   mediaFailure = undefined;
   mediaNoticeShown = false;
@@ -1176,6 +1244,11 @@ async function initialize() {
     ]),
   );
   tray.on('double-click', showMainWindow);
+  // 1.1 (Linux app): Linux panels send a click (where they send anything; the menu always has Open).
+  if (process.platform === 'linux') tray.on('click', showMainWindow);
+  // An AppImage that was moved: the login entry follows it.
+  if (process.platform === 'linux' && desktopPreferences.startup && startupSupported())
+    void setAutostart(true, linuxProgram()).catch((error) => console.error('Could not refresh the login entry:', error));
   ipcMain.handle('nexus-recording:begin', async (event) => {
     if (!isMainAppSender(event) || quitting) throw new Error('Untrusted or closing Orbit window');
     const win = mainWindow;
@@ -1336,18 +1409,20 @@ async function initialize() {
     )
       throw new Error('Invalid desktop preferences');
     if (!startupSupported() && value.startup)
-      throw new Error('Windows startup is available in the installed app');
+      throw new Error('Starting Orbit with the computer is available in the installed app');
     preferencesBusy = true;
     const previous = desktopPreferences;
     const changeStartup = previous.startup !== value.startup && startupSupported();
-    const login = (enabled) =>
-      app.setLoginItemSettings({
-        openAtLogin: enabled,
-        path: process.execPath,
-        args: ['--nexus-background'],
-      });
+    const login = async (enabled) =>
+      process.platform === 'linux'
+        ? setAutostart(enabled, linuxProgram())
+        : app.setLoginItemSettings({
+            openAtLogin: enabled,
+            path: process.execPath,
+            args: ['--nexus-background'],
+          });
     try {
-      if (changeStartup) login(value.startup);
+      if (changeStartup) await login(value.startup);
       desktopPreferences = await saveDesktopPreferences(app.getPath('userData'), {
         version: 1,
         ...value,
@@ -1357,7 +1432,7 @@ async function initialize() {
       applyGameDetection();
       return desktopState();
     } catch (error) {
-      if (changeStartup) login(previous.startup);
+      if (changeStartup) await login(previous.startup).catch(() => {});
       throw error;
     } finally {
       preferencesBusy = false;
@@ -1398,8 +1473,8 @@ async function initialize() {
   ipcMain.handle('nexus-app:vault', (event, action, value) => {
     if (!isMainAppSender(event)) throw new Error('Untrusted Orbit window');
     const origin = new URL(event.senderFrame.url).origin;
-    if (action === 'protect') return protectSecret(safeStorage, origin, value);
-    if (action === 'unprotect') return unprotectSecret(safeStorage, origin, value);
+    if (action === 'protect') return protectSecret(systemProtection(safeStorage), origin, value);
+    if (action === 'unprotect') return unprotectSecret(systemProtection(safeStorage), origin, value);
     throw new Error('Invalid request');
   });
   // 0.68.5: link previews for encrypted messages, made by this PC with the server's own careful fetcher (http(s)

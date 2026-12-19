@@ -40,9 +40,11 @@ const STEAM_TOOLS = new Set([
   '280680',
   '1366800',
 ]);
-/** Programs that are never the game itself, wherever they're installed. */
+/** Programs that are never the game itself, wherever they're installed (1.1: with or without .exe, for Linux). */
 const NOT_GAMES =
-  /^(wallpaper(32|64)|webwallpaper(32|64)|ui32|obs(32|64)|soundpad|steamwebhelper|unitycrashhandler(32|64)|crashreportclient|crashpad_handler|easyanticheat.*|beservice.*|battleye.*|start_protected_game|.*_eac|eac.*launcher|eosbootstrapper|unrealcefsubprocess|.*uninstall.*|unins\d+|vc_redist.*|dxsetup|riotclient.*|rockstarservice|launcher|socialclubhelper|ealink|eadesktop|eabackgroundservice|ubisoftconnect|upc|uplaywebcore|galaxyclient.*|gamebar.*)\.exe$/i;
+  /^(wallpaper(32|64)|webwallpaper(32|64)|ui32|obs(32|64)|soundpad|steamwebhelper|unitycrashhandler(32|64)|crashreportclient|crashpad_handler|easyanticheat.*|beservice.*|battleye.*|start_protected_game|.*_eac|eac.*launcher|eosbootstrapper|unrealcefsubprocess|.*uninstall.*|unins\d+|vc_redist.*|dxsetup|riotclient.*|rockstarservice|launcher|socialclubhelper|ealink|eadesktop|eabackgroundservice|ubisoftconnect|upc|uplaywebcore|galaxyclient.*|gamebar.*|wine(64)?(-preloader)?|wineserver|pressure-vessel.*)(\.exe)?$/i;
+/** 1.1 (Linux app): Steam's own Linux tools — Proton and its runtimes — run every Windows game but aren't games. */
+const STEAM_LINUX_TOOLS = /^(proton\b|steam linux runtime|steamlinuxruntime)/i;
 /** Game folders of the other launchers: the folder under it is the game (its name is the folder's). */
 const search = (base) => (name) => `${base}${encodeURIComponent(name)}`;
 const LIBRARIES = [
@@ -57,6 +59,12 @@ const LIBRARIES = [
   },
   { pattern: /[\\/](?:ea games|origin games)[\\/]([^\\/]+)[\\/]/i, store: () => 'https://www.ea.com/games' },
   { pattern: /[\\/]xboxgames[\\/]([^\\/]+)[\\/]/i, store: search('https://www.xbox.com/en-US/search?q=') },
+  // 1.1 (Linux app): Heroic, the Linux launcher for Epic and GOG games (~/Games/Heroic/<game>/).
+  {
+    pattern: /[\\/]games[\\/]heroic[\\/]([^\\/]+)[\\/]/i,
+    skip: /^prefixes$/i,
+    store: search('https://store.epicgames.com/browse?q='),
+  },
   {
     pattern: /[\\/]rockstar games[\\/]([^\\/]+)[\\/]/i,
     skip: /^(launcher|social club)$/i,
@@ -85,7 +93,7 @@ function readSteamManifests(steamapps) {
       const appid = field('appid');
       const name = field('name');
       const folder = field('installdir');
-      if (appid && name && folder && !STEAM_TOOLS.has(appid))
+      if (appid && name && folder && !STEAM_TOOLS.has(appid) && !STEAM_LINUX_TOOLS.test(name))
         games.set(folder.toLowerCase(), { appid, name });
     } catch {
       // A manifest being rewritten by Steam is read again on the next refresh.
@@ -123,7 +131,9 @@ function readEpicManifests(directory) {
 function matchGame(exePath, steam, epic) {
   const normal = path.normalize(exePath);
   const lower = normal.toLowerCase();
-  if (NOT_GAMES.test(path.basename(lower))) return null;
+  // Either separator: on Linux a Wine program's path (C:\…) still has Windows' backslashes.
+  const program = lower.split(/[\\/]/).pop();
+  if (NOT_GAMES.test(program)) return null;
   // 0.60 bugs (#1): anti-cheat programs that live inside a game's folder aren't the game (their icon was shown).
   if (/[\\/](easyanticheat(_eos)?|battleye)[\\/]/i.test(lower)) return null;
   const library = /^(.*[\\/]steamapps)[\\/]common[\\/]([^\\/]+)[\\/]/i.exec(normal);
@@ -146,11 +156,10 @@ function matchGame(exePath, steam, epic) {
       name: epicGame.name,
       storeUrl: `https://store.epicgames.com/browse?q=${encodeURIComponent(epicGame.name)}`,
     };
-  const program = path.basename(lower);
   const known = KNOWN[program];
   if (known) return { key: `exe:${program}`, name: known[0], storeUrl: known[1] };
-  // Minecraft Java runs as java from its own runtime folder.
-  if (program === 'javaw.exe' && lower.includes('minecraft'))
+  // Minecraft Java runs as java from its own runtime folder (javaw.exe on Windows, java on Linux).
+  if ((program === 'javaw.exe' || program === 'java') && lower.includes('minecraft'))
     return { key: 'exe:minecraft-java', name: 'Minecraft', storeUrl: 'https://www.minecraft.net' };
   for (const library of LIBRARIES) {
     const folder = library.pattern.exec(normal)?.[1];

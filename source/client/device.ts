@@ -25,10 +25,14 @@ export const DEVICE: Device = deviceOf({
   touchPoints: typeof navigator === 'undefined' ? 0 : (navigator.maxTouchPoints ?? 0),
 });
 
+/** 1.1 (Linux app): a computer that runs Linux (Android phones say Linux too, but they're touch-only). */
+export const isLinux = (platform: string, touchOnly: boolean) => !touchOnly && /Linux/.test(platform);
+export const LINUX = isLinux(typeof navigator === 'undefined' ? '' : (navigator.platform ?? ''), TOUCH_ONLY);
+
 /** "this PC" / "your PC" in English text, as this device. */
 export const onThisDevice = (text: string, device: Device = DEVICE) =>
   device === 'PC' ? text : text.replace(/\b(this|This|your|Your) PC\b/g, `$1 ${device}`);
 
 /** What a message blames when the system refuses (a camera it blocked, say). */
-export const systemName = (device: Device = DEVICE) =>
-  device === 'PC' ? 'Windows' : device === 'Mac' ? 'macOS' : `your ${device}`;
+export const systemName = (device: Device = DEVICE, linux = LINUX) =>
+  device === 'PC' ? (linux ? 'Linux' : 'Windows') : device === 'Mac' ? 'macOS' : `your ${device}`;

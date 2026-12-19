@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createNexusServer } from './index';
 
 const require = createRequire(import.meta.url);
-const { signedPayload } = require('../electron/updates.cjs');
+const { signedPayload, signedLinuxPayload, LINUX_KINDS } = require('../electron/updates.cjs');
 function removeTestDirectory(path: string) {
   if (dirname(resolve(path)) !== resolve(tmpdir())) throw new Error('Unsafe test directory');
   rmSync(path, { recursive: true, force: true });
@@ -135,5 +135,37 @@ test('0.81.1 (security): an update upload takes just its update file and install
   expect(big.statusCode).toBe(400);
   expect(big.json().error).toMatch(/too large/);
   expect((await call('alice', 'POST', '/api/app-update', update)).statusCode).toBe(200);
+  expect((await call('alice', 'DELETE', '/api/app-update')).statusCode).toBe(200);
+});
+
+test('1.1 (Linux app): the AppImage and the .deb have their own slots, chosen by their signed update files', async () => {
+  const signedLinux = (kind: string) => {
+    const value = { kind, ...payload };
+    return JSON.stringify({ payload: value, signature: sign(null, signedLinuxPayload(value), keys.privateKey).toString('base64') });
+  };
+  expect((await call('alice', 'GET', '/api/app-update/appimage')).statusCode).toBe(404);
+  expect((await call('alice', 'POST', '/api/app-update', multipart(signedLinux(LINUX_KINDS.appimage), installer))).statusCode).toBe(200);
+  // It's the AppImage's, not the Windows installer's or the .deb's.
+  expect((await call('bob', 'GET', '/api/app-update')).statusCode).toBe(404);
+  expect((await call('bob', 'GET', '/api/app-update/deb')).statusCode).toBe(404);
+  expect((await call('bob', 'GET', '/api/app-update/appimage')).json().payload).toEqual({ kind: LINUX_KINDS.appimage, ...payload });
+  const download = await call('bob', 'GET', '/api/app-update/appimage/file');
+  expect(download.rawPayload.equals(installer)).toBe(true);
+  expect(download.headers['content-disposition']).toContain('Orbit-9.9.9-linux-x86_64.AppImage');
+  expect((await call(null, 'GET', '/api/app-update/appimage/file')).statusCode).toBe(401);
+  expect((await call('alice', 'POST', '/api/app-update', multipart(signedLinux(LINUX_KINDS.deb), installer))).statusCode).toBe(200);
+  expect((await call('bob', 'GET', '/api/app-update/deb/file')).headers['content-disposition']).toContain('Orbit-9.9.9-linux-amd64.deb');
+  // A Linux kind on a Windows signature, or one Linux package's on the other's, is refused.
+  const relabelled = (raw: string, kind: string) => JSON.stringify({ ...JSON.parse(raw), payload: { kind, ...payload } });
+  expect((await call('alice', 'POST', '/api/app-update', multipart(relabelled(signedWith(keys.privateKey), LINUX_KINDS.deb), installer))).statusCode).toBe(400);
+  expect((await call('alice', 'POST', '/api/app-update', multipart(relabelled(signedLinux(LINUX_KINDS.appimage), LINUX_KINDS.deb), installer))).statusCode).toBe(400);
+  // Each is published and withdrawn apart.
+  expect((await call('alice', 'POST', '/api/app-update', multipart(signedWith(keys.privateKey), installer))).statusCode).toBe(200);
+  expect((await call('bob', 'DELETE', '/api/app-update/appimage')).statusCode).toBe(403);
+  expect((await call('alice', 'DELETE', '/api/app-update/appimage')).statusCode).toBe(200);
+  expect((await call('bob', 'GET', '/api/app-update/appimage')).statusCode).toBe(404);
+  expect((await call('bob', 'GET', '/api/app-update/deb')).statusCode).toBe(200);
+  expect((await call('bob', 'GET', '/api/app-update')).statusCode).toBe(200);
+  expect((await call('alice', 'DELETE', '/api/app-update/deb')).statusCode).toBe(200);
   expect((await call('alice', 'DELETE', '/api/app-update')).statusCode).toBe(200);
 });

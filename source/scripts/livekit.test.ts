@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   PIN,
+  pinnedBuild,
   renderLiveKitConfig,
   verifyPinnedBinary,
   ensureCredentials,
@@ -26,14 +27,24 @@ const credentials = {
 
 describe('self-hosted LiveKit sidecar foundation', () => {
   it('pins the official binary and rejects a changed executable', async () => {
-    const binary = resolve('ops/livekit/vendor/win32-x64/livekit-server.exe');
-    if (process.platform === 'win32' && process.arch === 'x64' && existsSync(binary)) {
+    const build = pinnedBuild();
+    const binary = build && resolve('ops/livekit/vendor', build.folder, build.executable);
+    if (binary && existsSync(binary)) {
       await expect(verifyPinnedBinary(binary)).resolves.toBe(binary);
     }
     const wrongBinary = join(root, 'livekit-server.exe');
     writeFileSync(wrongBinary, 'not a LiveKit executable');
     await expect(verifyPinnedBinary(wrongBinary)).rejects.toThrow();
+    // Even the right bytes are refused as another system's build.
+    const other = build === PIN.builds['linux-x64'] ? PIN.builds['win32-x64'] : PIN.builds['linux-x64'];
+    if (binary && existsSync(binary)) await expect(verifyPinnedBinary(binary, other)).rejects.toThrow();
     expect(PIN.version).toBe('1.13.7');
+    expect(pinnedBuild('linux', 'x64')).toMatchObject({ folder: 'linux-x64', executable: 'livekit-server' });
+    expect(pinnedBuild('win32', 'x64')).toMatchObject({
+      folder: 'win32-x64',
+      executable: 'livekit-server.exe',
+    });
+    expect(pinnedBuild('darwin', 'arm64')).toBeNull();
   });
 
   it.skipIf(restrictedWindowsSandbox)(

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { deviceOf, onThisDevice, systemName } from './device';
+import { deviceOf, isLinux, onThisDevice, systemName } from './device';
 
 test('0.80.2: Orbit names the device it runs on', () => {
   expect(deviceOf({ platform: 'Win32', touchOnly: false, touchPoints: 0 })).toBe('PC');
@@ -23,7 +23,14 @@ test('0.80.2: "this PC" says this Mac / this iPhone, and nothing else changes', 
   expect(onThisDevice('Accounts on this PC', 'PC')).toBe('Accounts on this PC');
   // Only the device: other words with PC in them, and other PCs, stay as they are.
   expect(onThisDevice('PCs and a PC game on another PC', 'Mac')).toBe('PCs and a PC game on another PC');
-  expect(systemName('PC')).toBe('Windows');
+  expect(systemName('PC', false)).toBe('Windows');
+  expect(systemName('PC', true)).toBe('Linux');
   expect(systemName('Mac')).toBe('macOS');
   expect(systemName('iPhone')).toBe('your iPhone');
+});
+
+test('1.1: a Linux computer is told apart from an Android phone', () => {
+  expect(isLinux('Linux x86_64', false)).toBe(true);
+  expect(isLinux('Linux armv8l', true)).toBe(false);
+  expect(isLinux('Win32', false)).toBe(false);
 });

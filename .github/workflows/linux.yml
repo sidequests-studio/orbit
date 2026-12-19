@@ -1,0 +1,132 @@
+# 1.1: the Linux app — Orbit-<v>-linux-x86_64.AppImage and Orbit-<v>-linux-amd64.deb — built and tested on GitHub's
+# Ubuntu. Runs when asked ("Run workflow" on GitHub, or `gh workflow run linux.yml`), on a push to the linux-builds
+# branch, and for a version tag (v1.2.3).
+# Tests: the installed .deb and the AppImage each start with their own server and voice server ("This computer"),
+# and the built app's tour (texts, voice, mute, deafen, screen share, calls) against an HTTPS server with a friend in
+# Chrome. Each test step runs even when an earlier one failed. The update files (Orbit-….json) are signed on the PC
+# afterwards (scripts/sign-update-manifest.mjs), never here: the signing key never leaves that PC.
+name: Linux app
+
+on:
+  push:
+    branches: [linux-builds]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Which tests: all (the launch tests and the tour), launch (only the launch tests), none'
+        default: all
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TESTS: ${{ github.event.inputs.tests || 'all' }}
+  # The desktop app reports the machine as in use: an idle runner would get "Out orbiting somewhere?" after 10 minutes.
+  ORBIT_TEST_ACTIVE: '1'
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: source/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Version
+        id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: LiveKit media server (pinned version, checksums verified)
+        run: sh ops/livekit/install.sh
+      - name: Build the AppImage and the .deb
+        run: pnpm package:linux --publish never
+      - name: What was built
+        run: |
+          ls -la release
+          sha256sum release/*.AppImage release/*.deb | tee release/Orbit-${{ steps.version.outputs.version }}-linux-SHA256.txt
+
+      - name: Tools for the tests (a screen, FUSE for the AppImage, Chrome for the friend)
+        if: ${{ env.TESTS != 'none' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libfuse2t64
+          pnpm exec playwright install --with-deps chromium
+
+      # ── The .deb, installed the way a person installs it ──
+      - name: Install the .deb
+        if: ${{ env.TESTS != 'none' }}
+        run: |
+          sudo apt-get install -y ./release/Orbit-*.deb
+          test -x /opt/Orbit/orbit
+          test -x /opt/Orbit/resources/livekit/livekit-server
+          ls /usr/share/applications | grep -i orbit
+      - name: The .deb's update installer (as root, from /opt/Orbit) refuses an update Orbit's key didn't sign
+        if: ${{ env.TESTS != 'none' }}
+        run: |
+          printf 'not Orbit' > "$RUNNER_TEMP/fake.deb"
+          HASH=$(sha256sum "$RUNNER_TEMP/fake.deb" | cut -d' ' -f1)
+          printf '{"payload":{"kind":"linux-deb","version":"99.0.0","sha256":"%s","size":9,"notes":""},"signature":"%s"}' \
+            "$HASH" "$(head -c 64 /dev/urandom | base64 -w0)" > "$RUNNER_TEMP/fake.deb.json"
+          if sudo /usr/bin/env ELECTRON_RUN_AS_NODE=1 /opt/Orbit/orbit /opt/Orbit/resources/app.asar/electron/linux-update.cjs \
+            "$RUNNER_TEMP/fake.deb" "$RUNNER_TEMP/fake.deb.json" 2> "$RUNNER_TEMP/refused.txt"; then
+            echo 'It installed an unsigned update'; exit 1
+          fi
+          cat "$RUNNER_TEMP/refused.txt"
+          grep -q 'signature is invalid' "$RUNNER_TEMP/refused.txt"
+      - name: Start the installed .deb (launch test, with its own voice server)
+        if: ${{ !cancelled() && env.TESTS != 'none' }}
+        run: xvfb-run -a pnpm exec playwright test tests/packaged-app.spec.ts --output test-results/deb-launch
+        env:
+          ORBIT_PACKAGED_APP: /opt/Orbit/orbit
+
+      # ── The AppImage ──
+      # Ubuntu 24.04 lets only programs with an AppArmor profile make the sandbox Chromium needs; the .deb installs
+      # one, an AppImage can't (README: on Ubuntu, the .deb). The runner allows it the way other systems do.
+      - name: Start the AppImage (launch test, with its own voice server)
+        if: ${{ !cancelled() && env.TESTS != 'none' }}
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          chmod +x release/Orbit-*.AppImage
+          ORBIT_PACKAGED_APP="$(ls "$PWD"/release/Orbit-*.AppImage)" \
+            xvfb-run -a pnpm exec playwright test tests/packaged-app.spec.ts --output test-results/appimage-launch
+
+      # ── Everything a person does ──
+      - name: The installed app's tour (texts, commands, servers, voice, mute, deafen, screen share, calls)
+        if: ${{ !cancelled() && env.TESTS == 'all' }}
+        run: xvfb-run -a pnpm exec playwright test tests/apple-tour.spec.ts -g "desktop app" --output test-results/linux-tour
+        env:
+          ORBIT_TOUR: '1'
+          ORBIT_PACKAGED_APP: /opt/Orbit/orbit
+          ORBIT_TEST_LIVEKIT_BIN: ${{ github.workspace }}/source/ops/livekit/vendor/linux-x64/livekit-server
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: orbit-linux-${{ steps.version.outputs.version }}
+          path: |
+            source/release/*.AppImage
+            source/release/*.deb
+            source/release/*-linux-SHA256.txt
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: linux-test-results
+          path: source/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

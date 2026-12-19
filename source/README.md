@@ -44,11 +44,14 @@ pnpm format:check
 pnpm test
 pnpm test:e2e
 pnpm package:win
+pnpm package:linux
 pnpm package:source
 pnpm package:cloud-server
 ```
 
 Before `pnpm package:win`, install the pinned media server with `powershell -ExecutionPolicy Bypass -File ops/livekit/install.ps1`. The source archive excludes that executable; the script downloads and verifies it for a source build. `pnpm package:source` writes `Orbit-<version>-source.zip` beside this project folder and refuses to overwrite an existing archive. `pnpm package:cloud-server` builds and writes a smaller, platform-independent `Orbit-<version>-cloud-server.zip` for the online VM; that VM installs production dependencies but does not build Electron. It also refuses to overwrite an existing archive.
+
+`pnpm package:linux` runs on a 64-bit Linux PC (or WSL on Windows) and makes `Orbit-<version>-linux-x86_64.AppImage` and `Orbit-<version>-linux-amd64.deb` in `release/`. Install its media server first with `sh ops/livekit/install.sh`. Sign each one as an update with `node scripts/sign-update-manifest.mjs` (it signs an AppImage or a .deb as that Linux package), on the PC that holds the update key; see [`docs/updates.md`](docs/updates.md).
 
 The end-to-end tests launch Electron and a local Chrome browser. Call tests use fake camera and microphone devices; they do not validate your real hardware or actual screen/system-audio capture. Set `NEXUS_TEST_LIVEKIT_NATIVE=1` when running the native LiveKit tests and SFU browser tests after installing the pinned server binary described in [`ops/livekit/README.md`](ops/livekit/README.md).
 

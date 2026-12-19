@@ -1,6 +1,6 @@
 // 0.80: the voice server (LiveKit) for the voice tests. On Windows: the pinned one the desktop app ships
 // (electron/livekit-sidecar.cjs). Elsewhere — GitHub's Mac (.github/workflows/apple.yml) — the `livekit-server`
-// Homebrew installs (or ORBIT_TEST_LIVEKIT_BIN), with the same settings, so the voice tests run on a Mac too.
+// Homebrew installs, or ORBIT_TEST_LIVEKIT_BIN (1.1, GitHub's Ubuntu: the pinned Linux one), with the same settings.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';

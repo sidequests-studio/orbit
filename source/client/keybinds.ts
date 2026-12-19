@@ -174,7 +174,13 @@ export function globalAccelerator(shortcut: string): string | null {
 }
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? '');
-const metaName = () => (isMac() ? 'Cmd' : 'Win');
+// 1.1 (Linux app): Linux calls the Windows key Super.
+const metaName = () =>
+  isMac()
+    ? 'Cmd'
+    : typeof navigator !== 'undefined' && /Linux/.test(navigator.platform ?? '')
+      ? 'Super'
+      : 'Win';
 /** 0.80: the key of Orbit's own shortcuts (Ctrl+K, Ctrl+F…) — Cmd on a Mac, as Mac apps do; Ctrl elsewhere. */
 export const commandKeyName = () => (isMac() ? 'Cmd' : 'Ctrl');
 /** That key, and not the other one, is held (on a Mac, Ctrl+K stays the text box's "delete to the end"). */

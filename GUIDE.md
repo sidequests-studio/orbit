@@ -11,7 +11,7 @@ server's address**.
 ```
   Your group                                     The Orbit server (one machine, one address)
   ──────────                                     ───────────────────────────────────────────
-  Windows or Mac app ──┐                         ┌─ Orbit's server program (Node.js):
+  Windows, Mac, Linux ─┐                         ┌─ Orbit's server program (Node.js):
   Any browser ─────────┼── https://your.address ─┤    accounts, messages and files in one database
   Android or iPhone ───┘                         └─ LiveKit: carries voice, video and screen sharing
 ```
@@ -40,9 +40,9 @@ server's address**.
 |---|---|---|
 | **A cloud machine** (recommended) | Anyone with the address and an invitation | Friends, a team, a company, a school |
 | **A computer on your own network**, with trusted HTTPS | People on that network or your VPN | An office or a LAN ([two-PC guide](source/docs/two-pc-validation.md)) |
-| **The Windows app's built-in server** ("Use this computer") | Only you, on that PC | Trying Orbit out ([using Orbit locally](source/docs/local-features.md)) |
+| **The Windows or Linux app's built-in server** ("Use this computer") | Only you, on that PC | Trying Orbit out ([using Orbit locally](source/docs/local-features.md)) |
 
-The Windows app's built-in server only listens on that PC, so nobody else can join it. For a group, use a cloud
+The desktop app's built-in server only listens on that PC, so nobody else can join it. For a group, use a cloud
 machine.
 
 ## Step 2 — Set up the server
@@ -104,7 +104,7 @@ Everyone gets the same steps on every device: **pick the server, then sign in or
 
 | Device | How to connect |
 |---|---|
-| **Windows or Mac** | Install Orbit from the [releases](https://github.com/sidequests-studio/orbit/releases/latest). Choose **Another Orbit server** and enter `https://your.address`. |
+| **Windows, Mac or Linux** | Install Orbit from the [releases](https://github.com/sidequests-studio/orbit/releases/latest) (Linux: the `.deb` on Ubuntu, Debian or Mint, the AppImage elsewhere). Choose **Another Orbit server** and enter `https://your.address`. |
 | **Android** | Install `Orbit-<version>.apk` from the releases. Open it and type the address in **Your Orbit server**. |
 | **iPhone** | Install `Orbit-<version>.ipa` with a sideloading app such as AltStore or Sideloadly. Open it and type the address in **Your Orbit server**. |
 | **Any browser** (computers and phones) | Open `https://your.address`. On a phone you can add it to the home screen. |

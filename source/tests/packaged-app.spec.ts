@@ -1,6 +1,8 @@
 // 0.80: the built app itself (not `electron .`) starts, runs its own server and shows the sign-in screen. Made for
-// the Mac build on GitHub's Mac runner (.github/workflows/apple.yml), which has no Mac to try it on otherwise:
+// the Mac build on GitHub's Mac runner (.github/workflows/apple.yml), which has no Mac to try it on otherwise, and
+// (1.1) the Linux AppImage and .deb on GitHub's Ubuntu (.github/workflows/linux.yml):
 // ORBIT_PACKAGED_APP=<path to the app's executable>, e.g. release/mac-arm64/Orbit.app/Contents/MacOS/Orbit.
+import { execFileSync } from 'node:child_process';
 import { test, expect, _electron as electron } from '@playwright/test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,6 +32,21 @@ test('0.80: the packaged app starts its own server and shows the sign-in screen'
     const page = app.windows().find((window) => window.url().startsWith('http'))!;
     await expect(page.getByRole('heading', { name: 'Welcome to Orbit' })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('sign-in.png') });
+    if (process.platform === 'linux') {
+      // 1.1: on Linux too, "This computer" runs its own voice server: the pinned LiveKit shipped beside the app.
+      const voiceServer = () => {
+        try {
+          return (
+            execFileSync('pgrep', ['-f', `livekit-server --config ${dataDir}`])
+              .toString()
+              .trim() !== ''
+          );
+        } catch {
+          return false;
+        }
+      };
+      await expect.poll(voiceServer).toBe(true);
+    }
     if (process.platform === 'darwin') {
       // Without an Edit menu a Mac has no Cmd+C / Cmd+V in the app's text boxes.
       const roles = await app.evaluate(({ Menu }) =>
